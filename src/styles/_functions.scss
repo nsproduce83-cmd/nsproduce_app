@@ -1,0 +1,13 @@
+@use "sass:math";
+
+@function fluid($min-size, $max-size, $min-vw: 375, $max-vw: 1920) {
+    $val-min: $min-size * 1px;
+    $val-max: $max-size * 1px;
+    
+    $variable: math.div(100 * ($max-size - $min-size), $max-vw - $min-vw);
+    $offset: math.div($min-vw * $max-size - $max-vw * $min-size, $min-vw - $max-vw);
+  
+    $lower: math.min($val-min, $val-max);
+    $upper: math.max($val-min, $val-max);
+    @return clamp(#{$lower}, #{$variable}vw + #{$offset}px, #{$upper});
+}

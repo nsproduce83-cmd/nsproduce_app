@@ -1,0 +1,35 @@
+@mixin mq-pc {
+  @media (min-width: 1920px) {
+    @content;
+  }
+}
+
+@mixin mq-wid {
+  @media (max-width: 1736px) {
+    @content;
+  }
+}
+
+@mixin mq-mid {
+  @media (max-width: 1366px) {
+    @content;
+  }
+}
+
+@mixin mq-tab {
+  @media (max-width: 1024px) {
+    @content;
+  }
+}
+
+@mixin mq-sm {
+  @media (max-width: 768px) {
+    @content;
+  }
+}
+
+@mixin mq-mob {
+  @media (max-width: 480px) {
+    @content;
+  }
+}
