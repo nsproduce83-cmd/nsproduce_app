@@ -1,1 +1,145 @@
+@use "functions" as *;
+@use "mixins" as *;
 @use "reset";
+
+.main {
+  min-height: 100vh;
+}
+
+/* ====================
+   Maintenance
+==================== */
+.p-maintenance {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background-color: #ffffff;
+  color: #222222;
+  text-align: center;
+
+  &__logo {
+    margin-bottom: fluid(24, 40);
+
+    img {
+      width: fluid(150, 220); // 画面幅に応じたロゴの横幅
+      height: auto;
+      margin: 0 auto;
+    }
+  }
+
+  &__en {
+    font-size: fluid(12, 14);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #888888;
+    margin-bottom: fluid(8, 12);
+  }
+
+  &__title {
+    font-size: fluid(20, 32);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin-bottom: fluid(16, 24);
+  }
+
+  &__text {
+    font-size: fluid(14, 16);
+    line-height: 1.8;
+    color: #555555;
+  }
+}
+
+
+/* ====================
+   Header
+==================== */
+.l-header {
+  width: 100%;
+  background-color: #ffffff;
+  border-bottom: 1px solid #eeeeee;
+
+  &__inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: fluid(16, 24) fluid(20, 40);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  &__logo {
+    font-size: fluid(18, 24);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  &__list {
+    display: flex;
+    align-items: center;
+    gap: fluid(16, 32);
+  }
+
+  &__link {
+    font-size: fluid(14, 16);
+    font-weight: 500;
+    transition: opacity 0.3s ease;
+
+    &:hover {
+      opacity: 0.6;
+    }
+  }
+}
+
+/* ====================
+   Footer
+==================== */
+.l-footer {
+  width: 100%;
+  background-color: #111111;
+  color: #ffffff;
+
+  &__inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: fluid(40, 64) fluid(20, 40) fluid(24, 32);
+  }
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: fluid(24, 40);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  &__logo {
+    font-size: fluid(18, 24);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  &__list {
+    display: flex;
+    gap: fluid(16, 32);
+  }
+
+  &__link {
+    font-size: fluid(13, 15);
+    transition: opacity 0.3s ease;
+
+    &:hover {
+      opacity: 0.6;
+    }
+  }
+
+  &__copyright {
+    margin-top: fluid(20, 28);
+    font-size: fluid(11, 13);
+    color: #999999;
+    text-align: center;
+  }
+}
