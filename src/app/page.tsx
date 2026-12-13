@@ -28,7 +28,7 @@ const MV_IMAGES_COL2 = [
 
 export default async function Home() {
   // 本番環境（Vercel）のときだけメンテナンス画面を表示する
-  if (process.env.NODE_ENV === "production") {
+  /*if (process.env.NODE_ENV === "production") {
     return (
       <div className="p-maintenance">
         <div className="p-maintenance__inner">
@@ -50,7 +50,7 @@ export default async function Home() {
         </div>
       </div>
     );
-  }
+  }*/
 
   // Supabaseでログイン状態を確認
   const cookieStore = await cookies();
