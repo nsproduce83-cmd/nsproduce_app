@@ -1,9 +1,17 @@
 // src/app/layout.tsx
 import type { Metadata } from "next";
-import { Noto_Sans_JP } from "next/font/google";
+import { Montserrat, Noto_Sans_JP } from "next/font/google";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import CommonScript from "@/components/CommonScript";
 import "@/styles/globals.scss";
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-montserrat",
+  display: "swap",
+});
 
 const notoSansJP = Noto_Sans_JP({
   subsets: ["latin"],
@@ -39,13 +47,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html lang="ja" className={notoSansJP.variable}>
+    <html lang="ja" className={`${montserrat.variable} ${notoSansJP.variable}`}>
       <body>
         <Header />
         {children}
         <Footer />
+        <CommonScript />
       </body>
     </html>
   );

@@ -1,3 +1,18 @@
+@use "sass:color";
+
 $primary-color: #38A3E8;
 $text-color: #0F2D4A;
+$link-color: #e838ad;
 $bg-color: #ffffff;
+$border-color: #BCE0FA;
+$font-jp:var(--font-noto-sans-jp);
+$font-en:var(--font-montserrat);
+@mixin bg-grad() {
+background: linear-gradient(
+    135deg,
+    #38a3e8 0%,
+    #38a3e8 45%,
+    #e838ad 80%,
+    #ff8e53 100%
+  );
+}
