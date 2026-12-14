@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 
 const MV_IMAGES_COL1 = [
@@ -19,11 +20,24 @@ const MV_IMAGES_COL2 = [
 ];
 
 export default function MvVisualTiles() {
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 769px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  // モバイルは 1 列（3枚×2ループ）に絞って転送量を大幅削減、PC は従来通り 2 列（各5枚×2ループ）
+  const col1Images = isDesktop ? MV_IMAGES_COL1 : MV_IMAGES_COL1.slice(0, 3);
+
   return (
     <div className="p-mv__visual" aria-hidden="true">
       {/* 1列目（上方向へスクロール） */}
       <div className="p-mv__track p-mv__track--up">
-        {[...MV_IMAGES_COL1, ...MV_IMAGES_COL1].map((img, index) => (
+        {[...col1Images, ...col1Images].map((img, index) => (
           <div key={`col1-${index}`} className="p-mv__tile">
             <div className="p-mv__tile-inner">
               <Image
@@ -31,7 +45,7 @@ export default function MvVisualTiles() {
                 alt={img.alt}
                 width={420}
                 height={300}
-                sizes="(max-width: 768px) 160px, 260px"
+                sizes="(max-width: 768px) 220px, 260px"
                 quality={40}
                 loading="lazy"
                 fetchPriority="low"
@@ -42,26 +56,28 @@ export default function MvVisualTiles() {
         ))}
       </div>
 
-      {/* 2列目（下方向へスクロール） */}
-      <div className="p-mv__track p-mv__track--down">
-        {[...MV_IMAGES_COL2, ...MV_IMAGES_COL2].map((img, index) => (
-          <div key={`col2-${index}`} className="p-mv__tile">
-            <div className="p-mv__tile-inner">
-              <Image
-                src={img.src}
-                alt={img.alt}
-                width={420}
-                height={300}
-                sizes="(max-width: 768px) 160px, 260px"
-                quality={40}
-                loading="lazy"
-                fetchPriority="low"
-                className="p-mv__tile-img"
-              />
+      {/* 2列目（PC のみ表示・下方向へスクロール） */}
+      {isDesktop && (
+        <div className="p-mv__track p-mv__track--down">
+          {[...MV_IMAGES_COL2, ...MV_IMAGES_COL2].map((img, index) => (
+            <div key={`col2-${index}`} className="p-mv__tile">
+              <div className="p-mv__tile-inner">
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  width={420}
+                  height={300}
+                  sizes="260px"
+                  quality={40}
+                  loading="lazy"
+                  fetchPriority="low"
+                  className="p-mv__tile-img"
+                />
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
