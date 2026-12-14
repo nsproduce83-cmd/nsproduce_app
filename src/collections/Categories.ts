@@ -1,0 +1,35 @@
+import type { CollectionConfig } from "payload";
+
+export const Categories: CollectionConfig = {
+  slug: "categories",
+  labels: {
+    singular: "カテゴリー",
+    plural: "カテゴリー",
+  },
+  admin: {
+    group: "メニュー",
+    useAsTitle: "name",
+  },
+  access: {
+    read: () => true,
+  },
+  fields: [
+    {
+      name: "name",
+      label: "カテゴリー名",
+      type: "text",
+      required: true,
+    },
+    {
+      name: "legacyId",
+      label: "microCMS ID（移行用）",
+      type: "text",
+      unique: true,
+      index: true,
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+      },
+    },
+  ],
+};

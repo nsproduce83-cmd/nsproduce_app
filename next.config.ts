@@ -1,5 +1,6 @@
 // next.config.ts
 import type { NextConfig } from "next";
+import { withPayload } from "@payloadcms/next/withPayload";
 
 const nextConfig: NextConfig = {
   experimental: {
@@ -10,21 +11,14 @@ const nextConfig: NextConfig = {
   },
   reactStrictMode: false,
   reactCompiler: true,
-  sassOptions: {
-    prependData: `
-      @use "@/styles/variables" as *;
-      @use "@/styles/mixins" as *;
-      @use "@/styles/functions" as *;
-    `,
-  },
   images: {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "images.microcms-assets.io",
+        hostname: "**.supabase.co",
       },
     ],
   },
 };
 
-export default nextConfig;
+export default withPayload(nextConfig);

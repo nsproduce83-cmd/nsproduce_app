@@ -1,0 +1,376 @@
+/* ============================================================
+   NSproduce Payload Admin カスタムテーマ
+   本サイト (_variables.scss) のカラーパレットに統一
+   Primary: #38A3E8 / Navy: #0F2D4A / Pink: #E838AD / Border: #BCE0FA
+   ============================================================ */
+
+:root,
+[data-theme="light"] {
+  --nsp-primary: #38a3e8;
+  --nsp-primary-hover: #218cd2;
+  --nsp-navy: #0f2d4a;
+  --nsp-pink: #e838ad;
+  --nsp-border: #bce0fa;
+  --nsp-grad: linear-gradient(
+    90deg,
+    #38a3e8 0%,
+    #38a3e8 45%,
+    #e838ad 82%,
+    #ff8e53 100%
+  );
+
+  /* Payload のモノクロ Elevation スケールを NSproduce のブルー・ネイビー系へ */
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #f3f9fe;
+  --theme-elevation-100: #e8f3fc;
+  --theme-elevation-150: #d6eaf9;
+  --theme-elevation-200: #bce0fa;
+  --theme-elevation-250: #a2d1f4;
+  --theme-elevation-300: #82bce8;
+  --theme-elevation-350: #66a5d6;
+  --theme-elevation-400: #4c8cc0;
+  --theme-elevation-450: #3a75a6;
+  --theme-elevation-500: #2b5f8b;
+  --theme-elevation-550: #214e75;
+  --theme-elevation-600: #194164;
+  --theme-elevation-700: #133554;
+  --theme-elevation-800: #0f2d4a;
+  --theme-elevation-900: #0a2036;
+  --theme-elevation-950: #071728;
+  --theme-elevation-1000: #04101d;
+
+  --theme-bg: #f6fafe;
+  --theme-input-bg: #ffffff;
+  --theme-text: #0f2d4a;
+  --theme-border-color: #cde6f9;
+}
+
+[data-theme="dark"] {
+  --nsp-primary: #38a3e8;
+  --nsp-primary-hover: #5ab6f0;
+  --nsp-navy: #0f2d4a;
+  --nsp-pink: #e838ad;
+  --nsp-border: #234d73;
+  --nsp-grad: linear-gradient(
+    90deg,
+    #38a3e8 0%,
+    #38a3e8 45%,
+    #e838ad 82%,
+    #ff8e53 100%
+  );
+
+  /* ダークモードはディープネイビー基調に */
+  --theme-elevation-0: #081524;
+  --theme-elevation-50: #0c1d31;
+  --theme-elevation-100: #102640;
+  --theme-elevation-150: #163252;
+  --theme-elevation-200: #1e4168;
+  --theme-elevation-250: #27517f;
+  --theme-elevation-300: #35679b;
+  --theme-elevation-400: #5085b8;
+  --theme-elevation-500: #72a4d1;
+  --theme-elevation-600: #96bfe3;
+  --theme-elevation-700: #b7d6f0;
+  --theme-elevation-800: #d5e8f8;
+  --theme-elevation-900: #eaf4fc;
+  --theme-elevation-1000: #ffffff;
+
+  --theme-bg: #081524;
+  --theme-input-bg: #0c1d31;
+  --theme-text: #eaf4fc;
+  --theme-border-color: #1e4168;
+}
+
+/* ---------- ヘッダー上部にブランドグラデーションライン ---------- */
+.app-header {
+  position: relative;
+  border-bottom: 1px solid var(--theme-border-color);
+  background-color: var(--theme-elevation-0);
+}
+
+.app-header::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--nsp-grad);
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* ---------- メインエリア上下にゆとりを追加 ---------- */
+.template-default__wrap > .dashboard,
+.template-default__wrap > main,
+.collection-list__wrap,
+.doc-header {
+  padding-top: 28px;
+}
+
+.document-fields__edit,
+.document-fields__sidebar-wrap {
+  padding-bottom: 180px;
+}
+
+/* ---------- サイドバーナビゲーション（メニュー風デザイン） ---------- */
+.nav {
+  background-color: var(--theme-elevation-50);
+  border-right: 1px solid var(--theme-border-color);
+}
+
+.nav__scroll {
+  padding-top: calc(var(--nav-padding-block-start, 68px) + 12px);
+}
+
+.nav-group {
+  margin-bottom: 20px;
+}
+
+.nav-group__toggle {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--theme-elevation-500);
+  padding: 0 4px 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--theme-border-color);
+}
+
+.nav__link {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  margin: 3px 0;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--theme-text);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.nav__link:hover {
+  background-color: rgba(56, 163, 232, 0.12);
+  color: var(--nsp-primary);
+  text-decoration: none;
+}
+
+.nav__link.active {
+  background-color: var(--nsp-primary);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(56, 163, 232, 0.28);
+}
+
+.nav__link.active:hover {
+  background-color: var(--nsp-primary-hover);
+  color: #ffffff;
+}
+
+.nav__link-indicator {
+  display: none;
+}
+
+/* ---------- プライマリボタン（保存・新規作成・ログイン等） ---------- */
+.btn--style-primary {
+  background-color: var(--nsp-primary);
+  color: #ffffff;
+  border: 1px solid var(--nsp-primary);
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn--style-primary:hover:not(:disabled) {
+  background-color: var(--nsp-primary-hover);
+  border-color: var(--nsp-primary-hover);
+  box-shadow: 0 4px 12px rgba(56, 163, 232, 0.28);
+}
+
+.btn--style-secondary {
+  border-color: var(--nsp-border);
+  color: var(--theme-text);
+}
+
+.btn--style-secondary:hover:not(:disabled) {
+  border-color: var(--nsp-primary);
+  color: var(--nsp-primary);
+  background-color: var(--theme-elevation-50);
+}
+
+/* ---------- ダッシュボードのコレクションカード ---------- */
+.card {
+  background-color: var(--theme-elevation-0);
+  border: 1px solid var(--theme-border-color);
+  border-radius: 10px;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.card:hover {
+  border-color: var(--nsp-primary);
+  box-shadow: 0 6px 18px rgba(15, 45, 74, 0.08);
+  transform: translateY(-1px);
+}
+
+/* ---------- 入力フィールドのフォーカス枠 ---------- */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-color: var(--nsp-primary);
+}
+
+/* ---------- ログイン画面のロゴ & ADMIN バッジ ---------- */
+.nsp-admin-logo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.nsp-admin-logo__img {
+  height: 56px;
+  width: auto;
+  display: block;
+  /* 管理画面と識別できるようディープネイビー〜黒系モノクロに調整 */
+  filter: grayscale(100%) contrast(1.35) brightness(0.35);
+}
+
+[data-theme="dark"] .nsp-admin-logo__img {
+  filter: grayscale(100%) brightness(0) invert(1);
+}
+
+.nsp-admin-logo__badge {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 9999px;
+  background: var(--nsp-navy);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  border: 1px solid var(--nsp-primary);
+}
+
+[data-theme="dark"] .nsp-admin-logo__badge {
+  background: var(--nsp-primary);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* ---------- 左上ナビアイコン ---------- */
+.nsp-admin-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nsp-admin-icon__img {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: block;
+}
+
+/* ---------- ヘッダー右上のアクションボタン ---------- */
+.nsp-admin-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nsp-admin-actions__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid var(--theme-border-color);
+  background-color: var(--theme-elevation-50);
+  color: var(--theme-text);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.nsp-admin-actions__btn--site:hover {
+  background-color: rgba(56, 163, 232, 0.12);
+  border-color: var(--nsp-primary);
+  color: var(--nsp-primary);
+}
+
+.nsp-admin-actions__btn--logout:hover {
+  background-color: rgba(232, 56, 173, 0.1);
+  border-color: var(--nsp-pink);
+  color: var(--nsp-pink);
+}
+
+/* ---------- リッチテキストエディタ（Lexical）の見出し・段落の余白調整 ---------- */
+.LexicalEditorTheme__paragraph {
+  line-height: 1.85;
+  margin-top: 0;
+  margin-bottom: 1.1em;
+}
+
+.LexicalEditorTheme__h1 {
+  margin-top: 1.8em;
+  margin-bottom: 0.7em;
+  line-height: 1.4;
+}
+
+.LexicalEditorTheme__h2 {
+  margin-top: 1.8em;
+  margin-bottom: 0.65em;
+  padding-bottom: 0.3em;
+  border-bottom: 2px solid var(--nsp-border);
+  line-height: 1.45;
+}
+
+.LexicalEditorTheme__h3 {
+  margin-top: 1.5em;
+  margin-bottom: 0.55em;
+  padding-left: 10px;
+  border-left: 3px solid var(--nsp-primary);
+  line-height: 1.45;
+}
+
+.LexicalEditorTheme__h4,
+.LexicalEditorTheme__h5,
+.LexicalEditorTheme__h6 {
+  margin-top: 1.3em;
+  margin-bottom: 0.5em;
+  line-height: 1.5;
+}
+
+.ContentEditable__root > :first-child {
+  margin-top: 0;
+}
+
+.LexicalEditorTheme__ul,
+.LexicalEditorTheme__ol1 {
+  margin-top: 0.8em;
+  margin-bottom: 1.2em;
+}
+
+.LexicalEditorTheme__listItem {
+  margin-top: 0.35em;
+  margin-bottom: 0.35em;
+  line-height: 1.8;
+}
+
+.LexicalEditorTheme__quote {
+  margin-top: 1.2em;
+  margin-bottom: 1.2em;
+  padding: 12px 16px;
+  border-left: 4px solid var(--nsp-primary);
+  background-color: var(--theme-elevation-50);
+  border-radius: 0 6px 6px 0;
+}
+
+.LexicalEditorTheme__upload,
+.LexicalEditorTheme__hr {
+  margin-top: 1.4em;
+  margin-bottom: 1.4em;
+}
