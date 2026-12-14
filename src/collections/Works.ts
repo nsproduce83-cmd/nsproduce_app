@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { safeRevalidateTags } from "../libs/revalidate.ts";
 
 export const Works: CollectionConfig = {
   slug: "works",
@@ -14,6 +15,18 @@ export const Works: CollectionConfig = {
   access: {
     // 制作実績は会員限定のため、REST API からの未認証アクセスを遮断（Next.js サーバー側は Local API 経由で取得）
     read: ({ req: { user } }) => Boolean(user),
+  },
+  hooks: {
+    afterChange: [
+      () => {
+        safeRevalidateTags(["works"]);
+      },
+    ],
+    afterDelete: [
+      () => {
+        safeRevalidateTags(["works"]);
+      },
+    ],
   },
   fields: [
     {

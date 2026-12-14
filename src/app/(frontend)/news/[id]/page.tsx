@@ -1,33 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cookies } from "next/headers";
-import { createServerClient } from "@supabase/ssr";
 import { RichText } from "@payloadcms/richtext-lexical/react";
-import { getNewsDetail, getCategoryName } from "@/libs/client";
+import { getNewsDetail, getCategoryName, getServerAuthUser } from "@/libs/client";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
-
-async function getAuthUser() {
-  const cookieStore = await cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-      },
-    }
-  );
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
-}
 
 function formatDate(dateStr?: string) {
   if (!dateStr) return "";
@@ -39,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   try {
     const news = await getNewsDetail(id);
-    const user = await getAuthUser();
+    const user = await getServerAuthUser();
 
     if (news.membersOnly && !user) {
       return { 
@@ -66,7 +45,7 @@ export default async function NewsDetailPage({ params }: Props) {
     notFound();
   }
 
-  const user = await getAuthUser();
+  const user = await getServerAuthUser();
   const isLoggedIn = !!user;
 
   // 会員限定記事かつ未ログインの場合はロック画面を表示

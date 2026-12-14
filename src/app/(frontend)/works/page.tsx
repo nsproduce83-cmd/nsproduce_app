@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { cookies } from "next/headers";
-import { createServerClient } from "@supabase/ssr";
-import { getWorksList, getMediaObject } from "@/libs/client";
+import { getWorksList, getMediaObject, getServerAuthUser } from "@/libs/client";
 
 export const metadata: Metadata = {
   title: "WORKS",
@@ -15,23 +13,8 @@ export const metadata: Metadata = {
 };
 
 export default async function WorksPage() {
-  // 1. Supabaseでログイン状態を確認
-  const cookieStore = await cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-      },
-    }
-  );
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // 1. Supabaseでログイン状態を確認（未ログイン時は通信せず即時判定）
+  const user = await getServerAuthUser();
   const isLoggedIn = !!user;
 
   // 2. ログイン時のみ Payload CMS から実績一覧を取得（非ログイン時は通信せずデータ保護）

@@ -65,14 +65,16 @@ export default function SessionTimeout() {
       "touchstart",
     ];
 
-    // 初回ログイン状態チェック
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      isLoggedIn = !!user;
-      if (isLoggedIn) {
-        lastActivityRef.current = Date.now();
-        resetTimer();
-      }
-    });
+    // 初回ログイン状態チェック（未ログイン時は通信をスキップ）
+    if (document.cookie.includes("sb-")) {
+      supabase.auth.getUser().then(({ data: { user } }) => {
+        isLoggedIn = !!user;
+        if (isLoggedIn) {
+          lastActivityRef.current = Date.now();
+          resetTimer();
+        }
+      });
+    }
 
     // ログイン・ログアウトの状態変化に連動
     const {

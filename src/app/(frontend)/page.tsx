@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { cookies } from "next/headers";
-import { createServerClient } from "@supabase/ssr";
 import {
   getWorksList,
   getNewsList,
   getMediaObject,
   getCategoryName,
+  getServerAuthUser,
 } from "@/libs/client";
 
 const BG_IMAGES = [
@@ -57,22 +56,8 @@ export default async function Home() {
     );
   }*/
 
-  // Supabaseでログイン状態を確認
-  const cookieStore = await cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-      },
-    }
-  );
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Supabaseでログイン状態を確認（未ログイン時は通信せず即時判定）
+  const user = await getServerAuthUser();
   const isLoggedIn = !!user;
 
   // works と news を並行して取得
@@ -210,8 +195,8 @@ export default async function Home() {
                     <Image
                       src={img.src}
                       alt={img.alt}
-                      width={400}
-                      height={500}
+                      width={420}
+                      height={300}
                       sizes="(max-width: 768px) 45vw, 300px"
                       loading={index < 2 ? "eager" : "lazy"}
                       fetchPriority="low"
@@ -230,8 +215,8 @@ export default async function Home() {
                     <Image
                       src={img.src}
                       alt={img.alt}
-                      width={400}
-                      height={500}
+                      width={420}
+                      height={300}
                       sizes="(max-width: 768px) 45vw, 300px"
                       loading={index < 2 ? "eager" : "lazy"}
                       fetchPriority="low"

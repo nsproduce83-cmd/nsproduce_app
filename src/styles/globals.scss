@@ -882,6 +882,7 @@ main {
     &__tile-img {
       width: 100%;
       height: auto;
+      aspect-ratio: 7 / 5;
       display: block;
       object-fit: cover;
     }

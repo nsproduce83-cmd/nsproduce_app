@@ -2,36 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cookies } from "next/headers";
-import { createServerClient } from "@supabase/ssr";
-import { getWorkDetail, getMediaObject } from "@/libs/client";
+import { getWorkDetail, getMediaObject, getServerAuthUser } from "@/libs/client";
 
 type Props = {
   params: Promise<{ id: string }>;
 };
 
-// ログイン状態取得用ヘルパー
-async function getAuthUser() {
-  const cookieStore = await cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-      },
-    }
-  );
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const user = await getAuthUser();
+  const user = await getServerAuthUser();
   if (!user) {
     return {
       title: "会員限定コンテンツ | WORKS",
@@ -56,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function WorkDetailPage({ params }: Props) {
-  const user = await getAuthUser();
+  const user = await getServerAuthUser();
   const isLoggedIn = !!user;
 
   // 非ログイン時はデータを取得せずロック画面を表示

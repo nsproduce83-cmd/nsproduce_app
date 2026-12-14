@@ -54,11 +54,17 @@ export default function Header() {
   // 4. Supabaseのログイン状態取得 & リアルタイム監視
   useEffect(() => {
     const supabase = createClient();
+    const hasSessionCookie = document.cookie.includes("sb-");
 
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setIsLoggedIn(!!user);
+    if (hasSessionCookie) {
+      supabase.auth.getUser().then(({ data: { user } }) => {
+        setIsLoggedIn(!!user);
+        setIsAuthLoading(false);
+      });
+    } else {
+      setIsLoggedIn(false);
       setIsAuthLoading(false);
-    });
+    }
 
     const {
       data: { subscription },
@@ -93,7 +99,7 @@ export default function Header() {
             src="/images/logo.svg"
             alt="NSproduce｜WEB制作・CMS構築"
             width={120}
-            height={40}
+            height={67}
             priority
           />
         </Link>

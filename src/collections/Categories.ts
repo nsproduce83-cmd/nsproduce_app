@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { safeRevalidateTags } from "../libs/revalidate.ts";
 
 export const Categories: CollectionConfig = {
   slug: "categories",
@@ -12,6 +13,18 @@ export const Categories: CollectionConfig = {
   },
   access: {
     read: () => true,
+  },
+  hooks: {
+    afterChange: [
+      () => {
+        safeRevalidateTags(["news"]);
+      },
+    ],
+    afterDelete: [
+      () => {
+        safeRevalidateTags(["news"]);
+      },
+    ],
   },
   fields: [
     {

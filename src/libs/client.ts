@@ -1,3 +1,6 @@
+import { unstable_cache } from "next/cache";
+import { cookies } from "next/headers";
+import { createServerClient } from "@supabase/ssr";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import type { Category, Media, News, Work } from "@/payload-types";
@@ -6,95 +9,180 @@ export async function getPayloadClient() {
   return getPayload({ config });
 }
 
+/**
+ * サーバー側で Supabase のログインユーザーを取得する。
+ * セッション Cookie（sb-*）が存在しない未ログインユーザーは通信せず即座に null を返す。
+ */
+export async function getServerAuthUser() {
+  const cookieStore = await cookies();
+  const allCookies = cookieStore.getAll();
+  const hasSupabaseCookie = allCookies.some((c) => c.name.startsWith("sb-"));
+  if (!hasSupabaseCookie) {
+    return null;
+  }
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return allCookies;
+        },
+      },
+    }
+  );
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  return user;
+}
+
 type ListOptions = {
   limit?: number;
   sort?: string;
 };
 
-export async function getWorksList(options: ListOptions = {}) {
-  const payload = await getPayloadClient();
-  const res = await payload.find({
-    collection: "works",
-    limit: options.limit ?? 30,
-    sort: options.sort ?? "-publishedAt",
-    depth: 1,
-  });
+const fetchWorksListCached = unstable_cache(
+  async (limit: number, sort: string) => {
+    const payload = await getPayloadClient();
+    const res = await payload.find({
+      collection: "works",
+      limit,
+      sort,
+      depth: 1,
+    });
+    return {
+      contents: res.docs,
+      totalCount: res.totalDocs,
+    };
+  },
+  ["payload-works-list"],
+  {
+    revalidate: 300,
+    tags: ["works"],
+  }
+);
 
-  return {
-    contents: res.docs,
-    totalCount: res.totalDocs,
-  };
+const fetchNewsListCached = unstable_cache(
+  async (limit: number, sort: string) => {
+    const payload = await getPayloadClient();
+    const res = await payload.find({
+      collection: "news",
+      limit,
+      sort,
+      depth: 1,
+    });
+    return {
+      contents: res.docs,
+      totalCount: res.totalDocs,
+    };
+  },
+  ["payload-news-list"],
+  {
+    revalidate: 300,
+    tags: ["news"],
+  }
+);
+
+const fetchWorkDetailCached = unstable_cache(
+  async (idOrLegacyId: string): Promise<Work | null> => {
+    const payload = await getPayloadClient();
+
+    if (/^\d+$/.test(idOrLegacyId)) {
+      try {
+        const doc = await payload.findByID({
+          collection: "works",
+          id: Number(idOrLegacyId),
+          depth: 1,
+        });
+        if (doc) return doc;
+      } catch {
+        // fallback to legacyId
+      }
+    }
+
+    const byLegacy = await payload.find({
+      collection: "works",
+      where: {
+        legacyId: { equals: idOrLegacyId },
+      },
+      limit: 1,
+      depth: 1,
+    });
+
+    return byLegacy.docs[0] ?? null;
+  },
+  ["payload-work-detail"],
+  {
+    revalidate: 300,
+    tags: ["works"],
+  }
+);
+
+const fetchNewsDetailCached = unstable_cache(
+  async (idOrLegacyId: string): Promise<News | null> => {
+    const payload = await getPayloadClient();
+
+    if (/^\d+$/.test(idOrLegacyId)) {
+      try {
+        const doc = await payload.findByID({
+          collection: "news",
+          id: Number(idOrLegacyId),
+          depth: 1,
+        });
+        if (doc) return doc;
+      } catch {
+        // fallback to legacyId
+      }
+    }
+
+    const byLegacy = await payload.find({
+      collection: "news",
+      where: {
+        legacyId: { equals: idOrLegacyId },
+      },
+      limit: 1,
+      depth: 1,
+    });
+
+    return byLegacy.docs[0] ?? null;
+  },
+  ["payload-news-detail"],
+  {
+    revalidate: 300,
+    tags: ["news"],
+  }
+);
+
+export async function getWorksList(options: ListOptions = {}) {
+  return fetchWorksListCached(
+    options.limit ?? 30,
+    options.sort ?? "-publishedAt"
+  );
 }
 
 export async function getNewsList(options: ListOptions = {}) {
-  const payload = await getPayloadClient();
-  const res = await payload.find({
-    collection: "news",
-    limit: options.limit ?? 30,
-    sort: options.sort ?? "-publishedAt",
-    depth: 1,
-  });
-
-  return {
-    contents: res.docs,
-    totalCount: res.totalDocs,
-  };
+  return fetchNewsListCached(
+    options.limit ?? 30,
+    options.sort ?? "-publishedAt"
+  );
 }
 
 export async function getWorkDetail(idOrLegacyId: string): Promise<Work> {
-  const payload = await getPayloadClient();
-
-  if (/^\d+$/.test(idOrLegacyId)) {
-    const doc = await payload.findByID({
-      collection: "works",
-      id: Number(idOrLegacyId),
-      depth: 1,
-    });
-    if (doc) return doc;
+  const doc = await fetchWorkDetailCached(idOrLegacyId);
+  if (!doc) {
+    throw new Error(`Work not found: ${idOrLegacyId}`);
   }
-
-  const byLegacy = await payload.find({
-    collection: "works",
-    where: {
-      legacyId: { equals: idOrLegacyId },
-    },
-    limit: 1,
-    depth: 1,
-  });
-
-  if (byLegacy.docs[0]) {
-    return byLegacy.docs[0];
-  }
-
-  throw new Error(`Work not found: ${idOrLegacyId}`);
+  return doc;
 }
 
 export async function getNewsDetail(idOrLegacyId: string): Promise<News> {
-  const payload = await getPayloadClient();
-
-  if (/^\d+$/.test(idOrLegacyId)) {
-    const doc = await payload.findByID({
-      collection: "news",
-      id: Number(idOrLegacyId),
-      depth: 1,
-    });
-    if (doc) return doc;
+  const doc = await fetchNewsDetailCached(idOrLegacyId);
+  if (!doc) {
+    throw new Error(`News not found: ${idOrLegacyId}`);
   }
-
-  const byLegacy = await payload.find({
-    collection: "news",
-    where: {
-      legacyId: { equals: idOrLegacyId },
-    },
-    limit: 1,
-    depth: 1,
-  });
-
-  if (byLegacy.docs[0]) {
-    return byLegacy.docs[0];
-  }
-
-  throw new Error(`News not found: ${idOrLegacyId}`);
+  return doc;
 }
 
 export async function isAllowedMemberEmail(email: string): Promise<boolean> {

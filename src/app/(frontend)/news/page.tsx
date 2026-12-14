@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
-import { createServerClient } from "@supabase/ssr";
-import { getNewsList, getCategoryName } from "@/libs/client";
+import { getNewsList, getCategoryName, getServerAuthUser } from "@/libs/client";
 
 export const metadata: Metadata = {
   title: "NEWS",
@@ -16,22 +14,8 @@ function formatDate(dateStr?: string) {
 }
 
 export default async function NewsPage() {
-  // Supabaseでログイン状態を確認
-  const cookieStore = await cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-      },
-    }
-  );
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Supabaseでログイン状態を確認（未ログイン時は通信せず即時判定）
+  const user = await getServerAuthUser();
   const isLoggedIn = !!user;
 
   const { contents: newsList } = await getNewsList({

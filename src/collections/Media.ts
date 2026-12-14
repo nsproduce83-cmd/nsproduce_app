@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { safeRevalidateTags } from "../libs/revalidate.ts";
 
 export const Media: CollectionConfig = {
   slug: "media",
@@ -11,6 +12,18 @@ export const Media: CollectionConfig = {
   },
   access: {
     read: () => true,
+  },
+  hooks: {
+    afterChange: [
+      () => {
+        safeRevalidateTags(["works", "news"]);
+      },
+    ],
+    afterDelete: [
+      () => {
+        safeRevalidateTags(["works", "news"]);
+      },
+    ],
   },
   upload: {
     staticDir: "media",
