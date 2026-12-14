@@ -141,7 +141,10 @@ export default async function Home() {
                 src={slide.src}
                 alt={slide.alt}
                 fill
+                sizes="100vw"
                 priority={index === 0}
+                fetchPriority={index === 0 ? "high" : "low"}
+                loading={index === 0 ? undefined : "lazy"}
                 className="p-mv__bg-img"
               />
             </div>
@@ -205,7 +208,9 @@ export default async function Home() {
                       alt={img.alt}
                       width={400}
                       height={500}
-                      loading={index < 5 ? "eager" : "lazy"}
+                      sizes="(max-width: 768px) 45vw, 300px"
+                      loading={index < 2 ? "eager" : "lazy"}
+                      fetchPriority="low"
                       className="p-mv__tile-img"
                     />
                   </div>
@@ -223,6 +228,9 @@ export default async function Home() {
                       alt={img.alt}
                       width={400}
                       height={500}
+                      sizes="(max-width: 768px) 45vw, 300px"
+                      loading={index < 2 ? "eager" : "lazy"}
+                      fetchPriority="low"
                       className="p-mv__tile-img"
                     />
                   </div>
