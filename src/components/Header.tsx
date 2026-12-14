@@ -96,10 +96,11 @@ export default function Header() {
       <div className="l-header__inner">
         <Link href="/" className="l-header__logo">
           <Image
-            src="/images/logo.svg"
+            src="/images/logo.webp"
             alt="NSproduce｜WEB制作・CMS構築"
             width={120}
             height={67}
+            sizes="(max-width: 768px) 96px, 120px"
             priority
           />
         </Link>

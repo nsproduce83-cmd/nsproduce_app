@@ -889,6 +889,14 @@ main {
   }
 
   @include mq-sm {
+    .p-mv {
+      animation: none;
+
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
     .p-mv__main {
       width: 100%;
     }
