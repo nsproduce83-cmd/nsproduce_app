@@ -1,8 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { RichText } from "@payloadcms/richtext-lexical/react";
+import {
+  RichText,
+  type JSXConvertersFunction,
+} from "@payloadcms/richtext-lexical/react";
 import { getNewsDetail, getCategoryName, getServerAuthUser } from "@/libs/client";
+
+const newsRichTextConverters: JSXConvertersFunction = ({
+  defaultConverters,
+}) => ({
+  ...defaultConverters,
+  upload: (args) => {
+    const rendered =
+      typeof defaultConverters.upload === "function"
+        ? defaultConverters.upload(args)
+        : null;
+    if (!rendered) return null;
+
+    const uploadValue = args.node?.value;
+    const isImage =
+      typeof uploadValue === "object" &&
+      uploadValue !== null &&
+      "mimeType" in uploadValue &&
+      typeof uploadValue.mimeType === "string" &&
+      uploadValue.mimeType.startsWith("image/");
+
+    return isImage ? <figure>{rendered}</figure> : rendered;
+  },
+});
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -150,7 +176,7 @@ export default async function NewsDetailPage({ params }: Props) {
 
           {news.content && (
             <div className="p-work-detail__body">
-              <RichText data={news.content} />
+              <RichText data={news.content} converters={newsRichTextConverters} />
             </div>
           )}
 

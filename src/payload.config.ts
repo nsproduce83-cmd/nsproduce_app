@@ -54,6 +54,13 @@ export default buildConfig({
   i18n: {
     fallbackLanguage: "ja",
     supportedLanguages: { ja, en },
+    translations: {
+      ja: {
+        general: {
+          untitled: "新規作成",
+        },
+      },
+    },
   },
   collections: [Works, News, Categories, Media, AllowedMembers, Users],
   editor: lexicalEditor(),
