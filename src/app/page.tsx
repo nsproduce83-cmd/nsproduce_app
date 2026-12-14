@@ -142,6 +142,7 @@ export default async function Home() {
                 alt={slide.alt}
                 fill
                 sizes="100vw"
+                quality={index === 0 ? 65 : 75}
                 priority={index === 0}
                 fetchPriority={index === 0 ? "high" : "low"}
                 loading={index === 0 ? undefined : "lazy"}
