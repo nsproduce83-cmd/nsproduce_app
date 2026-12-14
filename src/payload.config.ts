@@ -73,6 +73,36 @@ export default buildConfig({
       connectionString: process.env.DATABASE_URI || "",
     },
   }),
+  onInit: async (payload) => {
+    try {
+      const pool = (
+        payload.db as {
+          pool?: {
+            query: (sql: string) => Promise<{ rows: { tablename: string }[] }>;
+          };
+        }
+      ).pool;
+      if (!pool) return;
+
+      const { rows } = await pool.query(`
+        SELECT tablename
+        FROM pg_tables
+        WHERE schemaname = 'public' AND rowsecurity = false
+      `);
+
+      for (const { tablename } of rows) {
+        const escaped = tablename.replace(/"/g, '""');
+        await pool.query(
+          `ALTER TABLE public."${escaped}" ENABLE ROW LEVEL SECURITY`
+        );
+      }
+    } catch (err) {
+      payload.logger.warn(
+        { err },
+        "public スキーマの RLS 自動有効化をスキップしました"
+      );
+    }
+  },
   sharp,
   plugins: [
     ...(hasS3Config
