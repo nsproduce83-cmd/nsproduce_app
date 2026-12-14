@@ -813,7 +813,7 @@ main {
       }
 
       &-category{
-        background-color:$primary-color;
+        background-color:#1273b3;
         color:$bg-color;
         font-size:fluid(10,12);
         padding:.2em 1em;
@@ -893,7 +893,8 @@ main {
       animation: none;
 
       &::before,
-      &::after {
+      &::after,
+      &__bg-slider {
         display: none;
       }
     }

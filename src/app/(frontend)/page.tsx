@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import MvVisualTiles from "@/components/MvVisualTiles";
 import {
   getWorksList,
   getNewsList,
@@ -12,22 +13,6 @@ const BG_IMAGES = [
   { src: "/images/mv-bg-01.webp", alt: "WEBデザインパーツその1" },
   { src: "/images/mv-bg-02.webp", alt: "WEBデザインパーツその2" },
   { src: "/images/mv-bg-03.webp", alt: "WEBデザインパーツその3" },
-];
-
-const MV_IMAGES_COL1 = [
-  { src: "/images/mv-site01.webp", alt: "架空WEBデザインパターンその1" },
-  { src: "/images/mv-site02.webp", alt: "架空WEBデザインパターンその2" },
-  { src: "/images/mv-site03.webp", alt: "架空WEBデザインパターンその3" },
-  { src: "/images/mv-site04.webp", alt: "架空WEBデザインパターンその4" },
-  { src: "/images/mv-site05.webp", alt: "架空WEBデザインパターンその5" },
-];
-
-const MV_IMAGES_COL2 = [
-  { src: "/images/mv-site06.webp", alt: "架空WEBデザインパターンその6" },
-  { src: "/images/mv-site07.webp", alt: "架空WEBデザインパターンその7" },
-  { src: "/images/mv-site08.webp", alt: "架空WEBデザインパターンその8" },
-  { src: "/images/mv-site09.webp", alt: "架空WEBデザインパターンその9" },
-  { src: "/images/mv-site10.webp", alt: "架空WEBデザインパターンその10" },
 ];
 
 export default async function Home() {
@@ -185,50 +170,8 @@ export default async function Home() {
 
           </div>
 
-          {/* 右側：2列の無限スクロールタイル */}
-          <div className="p-mv__visual" aria-hidden="true">
-            {/* 1列目（上方向へスクロール） */}
-            <div className="p-mv__track p-mv__track--up">
-              {[...MV_IMAGES_COL1, ...MV_IMAGES_COL1].map((img, index) => (
-                <div key={`col1-${index}`} className="p-mv__tile">
-                  <div className="p-mv__tile-inner">
-                    <Image
-                      src={img.src}
-                      alt={img.alt}
-                      width={420}
-                      height={300}
-                      sizes="(max-width: 768px) 35vw, 260px"
-                      quality={55}
-                      loading="lazy"
-                      fetchPriority="low"
-                      className="p-mv__tile-img"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* 2列目（下方向へスクロール） */}
-            <div className="p-mv__track p-mv__track--down">
-              {[...MV_IMAGES_COL2, ...MV_IMAGES_COL2].map((img, index) => (
-                <div key={`col2-${index}`} className="p-mv__tile">
-                  <div className="p-mv__tile-inner">
-                    <Image
-                      src={img.src}
-                      alt={img.alt}
-                      width={420}
-                      height={300}
-                      sizes="(max-width: 768px) 35vw, 260px"
-                      quality={55}
-                      loading="lazy"
-                      fetchPriority="low"
-                      className="p-mv__tile-img"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          {/* 右側：2列の無限スクロールタイル（LCP 優先のためアイドル時に遅延描画） */}
+          <MvVisualTiles />
         </div>
       </section>
 
