@@ -8,6 +8,7 @@ import {
   translateAuthError,
 } from "@/app/(frontend)/login/validation";
 import { deleteAccountAction } from "./actions";
+import PushNotificationToggle from "@/components/PushNotificationToggle";
 
 type Props = {
   email: string;
@@ -118,6 +119,15 @@ export default function MypageClient({ email, createdAt }: Props) {
             </dd>
           </div>
         </dl>
+      </section>
+
+      {/* 1.5 プッシュ通知設定カード */}
+      <section className="p-mypage__card">
+        <div className="p-mypage__card-head">
+          <span className="p-mypage__card-en">NOTIFICATION</span>
+          <h2 className="p-mypage__card-title">通知設定</h2>
+        </div>
+        <PushNotificationToggle variant="card" />
       </section>
 
       {/* 2. パスワード変更カード */}

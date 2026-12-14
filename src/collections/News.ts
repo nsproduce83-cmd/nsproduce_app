@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { safeRevalidateTags } from "../libs/revalidate.ts";
+import { sendPushNotificationToAll } from "../libs/webpush.ts";
 
 export const News: CollectionConfig = {
   slug: "news",
@@ -25,13 +26,25 @@ export const News: CollectionConfig = {
   },
   hooks: {
     afterChange: [
-      () => {
-        safeRevalidateTags(["news"]);
+      async ({ doc, operation, req }) => {
+        await safeRevalidateTags(["news"]);
+        if (operation === "create") {
+          const isRestricted = Boolean(doc.membersOnly);
+          await sendPushNotificationToAll(req.payload, {
+            title: isRestricted
+              ? "NSproduce｜会員限定のお知らせ"
+              : "NSproduce｜お知らせ更新",
+            body: isRestricted
+              ? "会員限定の新しいお知らせが公開されました。ログインしてご確認ください。"
+              : String(doc.title || "新しいお知らせが公開されました。"),
+            url: isRestricted ? "/news" : `/news/${doc.id}`,
+          });
+        }
       },
     ],
     afterDelete: [
-      () => {
-        safeRevalidateTags(["news"]);
+      async () => {
+        await safeRevalidateTags(["news"]);
       },
     ],
   },

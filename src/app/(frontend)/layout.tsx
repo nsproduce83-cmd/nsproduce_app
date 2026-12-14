@@ -1,5 +1,5 @@
 // src/app/layout.tsx
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Montserrat, Noto_Sans_JP } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import Header from "@/components/Header";
@@ -22,9 +22,19 @@ const notoSansJP = Noto_Sans_JP({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#38A3E8",
+};
+
 export const metadata: Metadata = {
 
   metadataBase: new URL("https://nsproduce.com"),
+
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "NSproduce",
+  },
 
   title: {
     default: "NSproduce｜フリーランスのWEB制作・CMS構築",

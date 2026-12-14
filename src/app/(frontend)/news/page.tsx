@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Pagination from "@/components/Pagination";
+import PushNotificationToggle from "@/components/PushNotificationToggle";
 import { getNewsList, getCategoryName, getServerAuthUser } from "@/libs/client";
 
 export const metadata: Metadata = {
@@ -64,6 +65,7 @@ export default async function NewsPage({ searchParams }: Props) {
       {/* 2. お知らせ一覧リスト */}
       <section className="p-news-page__section">
         <div className="p-news-page__inner">
+          <PushNotificationToggle variant="bar" />
           {newsList.length > 0 ? (
             <>
             <ul className="p-news-page__list">

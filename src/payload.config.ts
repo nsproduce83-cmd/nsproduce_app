@@ -14,6 +14,7 @@ import { Categories } from "./collections/Categories.ts";
 import { Works } from "./collections/Works.ts";
 import { News } from "./collections/News.ts";
 import { AllowedMembers } from "./collections/AllowedMembers.ts";
+import { PushSubscriptions } from "./collections/PushSubscriptions.ts";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -62,7 +63,15 @@ export default buildConfig({
       },
     },
   },
-  collections: [Works, News, Categories, Media, AllowedMembers, Users],
+  collections: [
+    Works,
+    News,
+    Categories,
+    Media,
+    AllowedMembers,
+    PushSubscriptions,
+    Users,
+  ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {

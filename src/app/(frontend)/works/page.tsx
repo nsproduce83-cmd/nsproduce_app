@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import Pagination from "@/components/Pagination";
+import PushNotificationToggle from "@/components/PushNotificationToggle";
 import { getWorksList, getMediaObject, getServerAuthUser } from "@/libs/client";
 
 export const metadata: Metadata = {
@@ -67,6 +68,7 @@ export default async function WorksPage({ searchParams }: Props) {
       {/* 2. 実績一覧 または 会員限定ロック表示 */}
       <section className="p-works-page__section">
         <div className="p-works-page__inner">
+          {isLoggedIn && <PushNotificationToggle variant="bar" />}
           {isLoggedIn ? (
             works.length > 0 ? (
               <>

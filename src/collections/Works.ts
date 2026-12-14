@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { safeRevalidateTags } from "../libs/revalidate.ts";
+import { sendPushNotificationToAll } from "../libs/webpush.ts";
 
 export const Works: CollectionConfig = {
   slug: "works",
@@ -18,13 +19,20 @@ export const Works: CollectionConfig = {
   },
   hooks: {
     afterChange: [
-      () => {
-        safeRevalidateTags(["works"]);
+      async ({ doc, operation, req }) => {
+        await safeRevalidateTags(["works"]);
+        if (operation === "create") {
+          await sendPushNotificationToAll(req.payload, {
+            title: "NSproduce｜制作実績を公開しました",
+            body: "新しい会員限定の制作実績が公開されました。ログインしてご覧ください。",
+            url: `/works/${doc.id}`,
+          });
+        }
       },
     ],
     afterDelete: [
-      () => {
-        safeRevalidateTags(["works"]);
+      async () => {
+        await safeRevalidateTags(["works"]);
       },
     ],
   },
