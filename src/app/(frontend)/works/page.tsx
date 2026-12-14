@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import Pagination from "@/components/Pagination";
 import { getWorksList, getMediaObject, getServerAuthUser } from "@/libs/client";
 
 export const metadata: Metadata = {
@@ -12,20 +13,30 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function WorksPage() {
+type Props = {
+  searchParams: Promise<{ page?: string }>;
+};
+
+export default async function WorksPage({ searchParams }: Props) {
+  const { page } = await searchParams;
+  const parsedPage = Number(page);
+  const currentPage =
+    Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
   // 1. Supabaseでログイン状態を確認（未ログイン時は通信せず即時判定）
   const user = await getServerAuthUser();
   const isLoggedIn = !!user;
 
   // 2. ログイン時のみ Payload CMS から実績一覧を取得（非ログイン時は通信せずデータ保護）
-  const works = isLoggedIn
-    ? (
-        await getWorksList({
-          limit: 30,
-          sort: "-publishedAt",
-        })
-      ).contents
-    : [];
+  const worksData = isLoggedIn
+    ? await getWorksList({
+        limit: 12,
+        page: currentPage,
+        sort: "-publishedAt",
+      })
+    : { contents: [], totalCount: 0, totalPages: 1, currentPage: 1 };
+
+  const works = worksData.contents;
 
   return (
     <main className="p-works-page">
@@ -58,6 +69,7 @@ export default async function WorksPage() {
         <div className="p-works-page__inner">
           {isLoggedIn ? (
             works.length > 0 ? (
+              <>
               <ul className="p-works__list">
                 {works.map((work, index) => {
                   const image = getMediaObject(work.image);
@@ -90,6 +102,12 @@ export default async function WorksPage() {
                   );
                 })}
               </ul>
+              <Pagination
+                basePath="/works"
+                currentPage={worksData.currentPage}
+                totalPages={worksData.totalPages}
+              />
+            </>
             ) : (
               <p className="p-works-page__empty">
                 現在公開中の制作実績はありません。

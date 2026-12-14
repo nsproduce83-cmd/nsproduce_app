@@ -41,20 +41,26 @@ export async function getServerAuthUser() {
 type ListOptions = {
   limit?: number;
   sort?: string;
+  page?: number;
 };
 
 const fetchWorksListCached = unstable_cache(
-  async (limit: number, sort: string) => {
+  async (limit: number, sort: string, page: number) => {
     const payload = await getPayloadClient();
     const res = await payload.find({
       collection: "works",
       limit,
       sort,
+      page,
       depth: 1,
     });
     return {
       contents: res.docs,
       totalCount: res.totalDocs,
+      totalPages: res.totalPages,
+      currentPage: res.page ?? page,
+      hasPrevPage: res.hasPrevPage,
+      hasNextPage: res.hasNextPage,
     };
   },
   ["payload-works-list"],
@@ -65,17 +71,22 @@ const fetchWorksListCached = unstable_cache(
 );
 
 const fetchNewsListCached = unstable_cache(
-  async (limit: number, sort: string) => {
+  async (limit: number, sort: string, page: number) => {
     const payload = await getPayloadClient();
     const res = await payload.find({
       collection: "news",
       limit,
       sort,
+      page,
       depth: 1,
     });
     return {
       contents: res.docs,
       totalCount: res.totalDocs,
+      totalPages: res.totalPages,
+      currentPage: res.page ?? page,
+      hasPrevPage: res.hasPrevPage,
+      hasNextPage: res.hasNextPage,
     };
   },
   ["payload-news-list"],
@@ -158,14 +169,16 @@ const fetchNewsDetailCached = unstable_cache(
 export async function getWorksList(options: ListOptions = {}) {
   return fetchWorksListCached(
     options.limit ?? 30,
-    options.sort ?? "-publishedAt"
+    options.sort ?? "-publishedAt",
+    Math.max(1, options.page ?? 1)
   );
 }
 
 export async function getNewsList(options: ListOptions = {}) {
   return fetchNewsListCached(
     options.limit ?? 30,
-    options.sort ?? "-publishedAt"
+    options.sort ?? "-publishedAt",
+    Math.max(1, options.page ?? 1)
   );
 }
 

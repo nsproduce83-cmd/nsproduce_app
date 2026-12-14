@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Pagination from "@/components/Pagination";
 import { getNewsList, getCategoryName, getServerAuthUser } from "@/libs/client";
 
 export const metadata: Metadata = {
@@ -13,15 +14,26 @@ function formatDate(dateStr?: string) {
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
 }
 
-export default async function NewsPage() {
+type Props = {
+  searchParams: Promise<{ page?: string }>;
+};
+
+export default async function NewsPage({ searchParams }: Props) {
+  const { page } = await searchParams;
+  const parsedPage = Number(page);
+  const currentPage =
+    Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
   // Supabaseでログイン状態を確認（未ログイン時は通信せず即時判定）
   const user = await getServerAuthUser();
   const isLoggedIn = !!user;
 
-  const { contents: newsList } = await getNewsList({
-    limit: 30,
+  const newsData = await getNewsList({
+    limit: 10,
+    page: currentPage,
     sort: "-publishedAt",
   });
+  const newsList = newsData.contents;
 
   return (
     <main className="p-news-page">
@@ -53,6 +65,7 @@ export default async function NewsPage() {
       <section className="p-news-page__section">
         <div className="p-news-page__inner">
           {newsList.length > 0 ? (
+            <>
             <ul className="p-news-page__list">
               {newsList.map((item, index) => {
                 const rawDate = item.publishedAt || item.createdAt;
@@ -87,6 +100,12 @@ export default async function NewsPage() {
                 );
               })}
             </ul>
+            <Pagination
+              basePath="/news"
+              currentPage={newsData.currentPage}
+              totalPages={newsData.totalPages}
+            />
+          </>
           ) : (
             <p className="p-works-page__empty">
               現在公開中のお知らせはありません。
