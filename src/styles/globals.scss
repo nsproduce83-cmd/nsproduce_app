@@ -908,11 +908,7 @@ main {
       top: -15%;
       right: -5%;
       width: 110%; /* 斜めにしても左右が途切れないよう少し広げる */
-      justify-content: center;
       opacity: 0.15;
-    }
-    .p-mv__track {
-      width: 72%;
     }
   }
 }
