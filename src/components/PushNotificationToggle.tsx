@@ -15,6 +15,7 @@ type SupportState =
   | "ready"
   | "denied"
   | "ios-browser"
+  | "missing-config"
   | "unsupported";
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
@@ -39,10 +40,17 @@ export default function PushNotificationToggle({ variant = "bar" }: Props) {
     const checkStatus = async () => {
       if (typeof window === "undefined") return;
 
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const isIOS =
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const isStandalone =
         window.matchMedia("(display-mode: standalone)").matches ||
         Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+
+      if (!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) {
+        setSupport("missing-config");
+        return;
+      }
 
       if (isIOS && !isStandalone) {
         setSupport("ios-browser");
@@ -52,8 +60,7 @@ export default function PushNotificationToggle({ variant = "bar" }: Props) {
       if (
         !("serviceWorker" in navigator) ||
         !("PushManager" in window) ||
-        !("Notification" in window) ||
-        !process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+        !("Notification" in window)
       ) {
         setSupport("unsupported");
         return;
@@ -138,9 +145,29 @@ export default function PushNotificationToggle({ variant = "bar" }: Props) {
     }
   };
 
-  if (support === "unsupported" || support === "checking") {
-    return null;
-  }
+  const statusMessage = (() => {
+    if (support === "checking") {
+      return "通知設定を確認しています...";
+    }
+    if (support === "missing-config") {
+      return "現在プッシュ通知の設定準備中です。";
+    }
+    if (support === "ios-browser") {
+      return "iPhone / iPad では「ホーム画面に追加」したアプリから開くと通知をオンにできます。";
+    }
+    if (support === "denied") {
+      return "ブラウザの設定で通知がブロックされています。サイト設定から許可してください。";
+    }
+    if (support === "unsupported") {
+      return "お使いのブラウザ・端末ではプッシュ通知に対応していません。";
+    }
+    return (
+      feedback ||
+      (isSubscribed
+        ? "お知らせ・制作実績が公開された際に通知をお届けします。"
+        : "オンにすると最新のお知らせ・制作実績の公開をお知らせします。")
+    );
+  })();
 
   return (
     <div className={`c-push-toggle c-push-toggle--${variant}`}>
@@ -162,22 +189,7 @@ export default function PushNotificationToggle({ variant = "bar" }: Props) {
         </span>
         <div className="c-push-toggle__text">
           <p className="c-push-toggle__title">更新情報のプッシュ通知</p>
-          {support === "ios-browser" ? (
-            <p className="c-push-toggle__desc">
-              iPhone では「ホーム画面に追加」したアプリから開くと通知をオンにできます。
-            </p>
-          ) : support === "denied" ? (
-            <p className="c-push-toggle__desc">
-              ブラウザの設定で通知がブロックされています。サイト設定から許可してください。
-            </p>
-          ) : (
-            <p className="c-push-toggle__desc">
-              {feedback ||
-                (isSubscribed
-                  ? "お知らせ・制作実績が公開された際に通知をお届けします。"
-                  : "オンにすると最新のお知らせ・制作実績の公開をお知らせします。")}
-            </p>
-          )}
+          <p className="c-push-toggle__desc">{statusMessage}</p>
         </div>
       </div>
 
