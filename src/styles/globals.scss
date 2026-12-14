@@ -8,6 +8,69 @@ main {
   min-height: 100vh;
 }
 
+#nprogress {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background-color: rgba(255, 255, 255, 0.7); // 白の半透明背景
+  backdrop-filter: blur(4px); // 背景をうっすらぼかす
+  pointer-events: auto;
+  animation: nprogressFadeIn 0.15s ease forwards;
+
+  // 上部の横バーは非表示にする
+  .bar,
+  .peg {
+    display: none !important;
+  }
+
+  // スピナーの配置を画面中央に変更
+  .spinner {
+    display: block !important;
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translate(-50%, -50%) !important;
+  }
+
+  // サークル（リング）のデザインとグラデーション化
+  .spinner-icon {
+    width: 48px !important; // サークルの大きさ
+    height: 48px !important;
+    border-radius: 50% !important;
+    border: none !important; // デフォルトの単色ボーダーを消す
+    position: relative;
+    // 青(#38A3E8)からピンク(#e838ad)へ変化するグラデーションリング
+    background: conic-gradient(
+      from 0deg,
+      transparent 0%,
+      #38A3E8 45%,
+      #e838ad 100%
+    );
+    // 内側をくり抜いて「リング（輪っか）」の太さ（4px）を作る
+    -webkit-mask: radial-gradient(
+      farthest-side,
+      transparent calc(100% - 4px),
+      #000 calc(100% - 3.5px)
+    );
+    mask: radial-gradient(
+      farthest-side,
+      transparent calc(100% - 4px),
+      #000 calc(100% - 3.5px)
+    );
+    animation: nprogress-spinner 0.75s linear infinite !important;
+  }
+}
+
+@keyframes nprogressFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* ====================
    Maintenance
 ==================== */

@@ -133,39 +133,44 @@ export default function Header() {
           </ul>
 
           {/* 会員ボタンエリア（PCでは並列・スマホではドロワー内に配置） */}
-          {!isAuthLoading && (
-            <div className="l-header__auth">
-              {isLoggedIn ? (
-                <>
-                  <Link
-                    href="/mypage"
-                    className={`l-header__auth-btn is-mypage ${
-                      pathname.startsWith("/mypage") ? "is-active" : ""
-                    }`}
-                  >
-                    MYPAGE
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    disabled={isLoggingOut}
-                    className="l-header__auth-btn is-logout"
-                  >
-                    {isLoggingOut ? "..." : "LOGOUT"}
-                  </button>
-                </>
-              ) : (
+          <div
+            className="l-header__auth"
+            style={{
+              opacity: isAuthLoading ? 0 : 1,
+              pointerEvents: isAuthLoading ? "none" : "auto",
+              transition: "opacity 0.2s",
+            }}
+          >
+            {isLoggedIn ? (
+              <>
                 <Link
-                  href="/login"
-                  className={`l-header__auth-btn is-login ${
-                    pathname === "/login" ? "is-active" : ""
+                  href="/mypage"
+                  className={`l-header__auth-btn is-mypage ${
+                    pathname.startsWith("/mypage") ? "is-active" : ""
                   }`}
                 >
-                  LOGIN
+                  MYPAGE
                 </Link>
-              )}
-            </div>
-          )}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={isLoggingOut}
+                  className="l-header__auth-btn is-logout"
+                >
+                  {isLoggingOut ? "..." : "LOGOUT"}
+                </button>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                className={`l-header__auth-btn is-login ${
+                  pathname === "/login" ? "is-active" : ""
+                }`}
+              >
+                LOGIN
+              </Link>
+            )}
+          </div>
         </nav>
       </div>
     </header>

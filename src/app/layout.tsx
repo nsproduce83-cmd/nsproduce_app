@@ -1,6 +1,7 @@
 // src/app/layout.tsx
 import type { Metadata } from "next";
 import { Montserrat, Noto_Sans_JP } from "next/font/google";
+import NextTopLoader from "nextjs-toploader";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CommonScript from "@/components/CommonScript";
@@ -56,6 +57,13 @@ export default function RootLayout({
   return (
     <html lang="ja" className={`${montserrat.variable} ${notoSansJP.variable}`}>
       <body>
+        <NextTopLoader
+          color="#38A3E8"
+          showSpinner={true}
+          zIndex={99999}
+          /* height={4}
+          shadow="0 0 10px #38A3E8, 0 0 5px #e838ad" */
+        />
         <Header />
         {children}
         <Footer />

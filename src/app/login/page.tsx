@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import AuthContainer from "./AuthContainer";
 
 export const metadata: Metadata = {
@@ -38,7 +39,9 @@ export default function LoginPage() {
 
       <section className="p-auth__section">
         <div className="p-auth__inner">
-          <AuthContainer />
+          <Suspense fallback={null}>
+            <AuthContainer />
+          </Suspense>
         </div>
       </section>
     </main>
