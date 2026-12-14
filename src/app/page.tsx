@@ -205,6 +205,7 @@ export default async function Home() {
                       alt={img.alt}
                       width={400}
                       height={500}
+                      loading={index < 5 ? "eager" : "lazy"}
                       className="p-mv__tile-img"
                     />
                   </div>

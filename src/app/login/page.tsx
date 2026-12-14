@@ -4,6 +4,10 @@ import AuthContainer from "./AuthContainer";
 export const metadata: Metadata = {
   title: "ログイン / 新規会員登録",
   description: "NSproduceの会員ログインおよび無料新規会員登録ページです。",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function LoginPage() {

@@ -35,6 +35,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!user) {
     return {
       title: "会員限定コンテンツ | WORKS",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 

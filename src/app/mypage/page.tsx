@@ -7,6 +7,10 @@ import MypageClient from "./MypageClient";
 export const metadata: Metadata = {
   title: "MYPAGE",
   description: "会員情報の確認、パスワード変更、退会手続きが行えます。",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default async function Mypage() {

@@ -8,6 +8,10 @@ import { getWorksList } from "@/libs/client";
 export const metadata: Metadata = {
   title: "WORKS",
   description: "NSproduceのこれまでのWebサイト制作・開発実績をご紹介します。",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default async function WorksPage() {

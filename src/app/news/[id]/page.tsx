@@ -41,7 +41,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const user = await getAuthUser();
 
     if (news.membersOnly && !user) {
-      return { title: "会員限定のお知らせ | NEWS" };
+      return { 
+        title: "会員限定のお知らせ | NEWS",
+        robots: {
+          index: false,
+          follow: false,
+        },
+      };
     }
     return { title: `${news.title} | NEWS` };
   } catch {

@@ -103,7 +103,9 @@
     letter-spacing: 0.05em;
 
     img {
-      width: fluid(80, 120);
+      width: fluid(88, 120);
+      height: auto;
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
 
@@ -388,6 +390,10 @@
     font-size: fluid(18, 24);
     font-weight: 700;
     letter-spacing: 0.05em;
+
+    img {
+      height: auto;
+    }
   }
 
   &__tagline {
