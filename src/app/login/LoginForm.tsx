@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { createClient } from "@/utils/supabase/client";
 import { validateEmail, type FieldErrors } from "./validation";
@@ -13,6 +13,8 @@ import Link from "next/link";
 
 export default function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const isTimeout = searchParams.get("timeout") === "1";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [token, setToken] = useState("");
@@ -63,6 +65,12 @@ export default function LoginForm() {
           登録済みのメールアドレスとパスワードでログインしてください。
         </p>
       </div>
+
+      {isTimeout && !message && (
+        <p className="p-auth__message is-error" role="status" style={{ marginBottom: "20px" }}>
+          一定時間操作が行われなかったため、安全のため自動ログアウトしました。再度ログインしてください。
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="p-auth__form" noValidate>
         <div className="p-auth__group">
