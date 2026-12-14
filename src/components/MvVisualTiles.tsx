@@ -20,21 +20,17 @@ const MV_IMAGES_COL2 = [
 ];
 
 export default function MvVisualTiles() {
-  const [ready, setReady] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
-    // LCP 描画を妨げないようアイドル時（またはわずかな遅延後）に装飾タイルを読み込む
-    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
-      const id = window.requestIdleCallback(() => setReady(true), {
-        timeout: 800,
-      });
-      return () => window.cancelIdleCallback(id);
-    }
-    const timer = setTimeout(() => setReady(true), 200);
-    return () => clearTimeout(timer);
+    const mq = window.matchMedia("(min-width: 769px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
   }, []);
 
-  if (!ready) {
+  if (!isDesktop) {
     return null;
   }
 
@@ -50,7 +46,7 @@ export default function MvVisualTiles() {
                 alt={img.alt}
                 width={420}
                 height={300}
-                sizes="(max-width: 768px) 35vw, 260px"
+                sizes="260px"
                 quality={55}
                 loading="lazy"
                 fetchPriority="low"
@@ -71,7 +67,7 @@ export default function MvVisualTiles() {
                 alt={img.alt}
                 width={420}
                 height={300}
-                sizes="(max-width: 768px) 35vw, 260px"
+                sizes="260px"
                 quality={55}
                 loading="lazy"
                 fetchPriority="low"

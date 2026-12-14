@@ -813,8 +813,10 @@ main {
       }
 
       &-category{
-        background-color:#1273b3;
-        color:$bg-color;
+        background-color:#dcf1fd;
+        color:$text-color;
+        border:1px solid #9bd2f6;
+        font-weight:700;
         font-size:fluid(10,12);
         padding:.2em 1em;
         border-radius:1em;
