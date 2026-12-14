@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerClient } from "@supabase/ssr";
 import MypageClient from "./MypageClient";
+import { formatJapaneseDateJST } from "@/libs/date";
 
 export const metadata: Metadata = {
   title: "MYPAGE",
@@ -36,8 +37,7 @@ export default async function Mypage() {
   }
 
   // 登録日のフォーマット（YYYY年MM月DD日）
-  const d = new Date(user.created_at);
-  const formattedDate = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+  const formattedDate = formatJapaneseDateJST(user.created_at);
 
   return (
     <main className="p-mypage">

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import MvVisualTiles from "@/components/MvVisualTiles";
+import { formatDateJST } from "@/libs/date";
 import {
   getWorksList,
   getNewsList,
@@ -59,13 +60,6 @@ export default async function Home() {
 
   const works = worksData.contents;
 
-  const formatDate = (dateString: string) => {
-    const d = new Date(dateString);
-    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(
-      d.getDate()
-    ).padStart(2, "0")}`;
-  };
-
   const combinedNews = [
     // ① news API のデータ整形
     ...newsData.contents.map((item) => {
@@ -74,7 +68,7 @@ export default async function Home() {
       return {
         id: `news-${item.id}`,
         rawDate,
-        date: formatDate(rawDate),
+        date: formatDateJST(rawDate),
         category: getCategoryName(item.category),
         title: isRestricted
           ? `【会員限定】${item.title}（ログインして閲覧）`
@@ -88,7 +82,7 @@ export default async function Home() {
       return {
         id: `works-${work.id}`,
         rawDate,
-        date: formatDate(rawDate),
+        date: formatDateJST(rawDate),
         category: "WORKS",
         title: isLoggedIn
           ? `制作実績「${work.title}」を公開しました。`

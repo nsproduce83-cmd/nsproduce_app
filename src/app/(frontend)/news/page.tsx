@@ -2,18 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Pagination from "@/components/Pagination";
 import PushNotificationToggle from "@/components/PushNotificationToggle";
+import { formatDateJST } from "@/libs/date";
 import { getNewsList, getCategoryName, getServerAuthUser } from "@/libs/client";
 
 export const metadata: Metadata = {
   title: "NEWS",
   description: "NSproduceからのお知らせ・最新情報一覧です。",
 };
-
-function formatDate(dateStr?: string) {
-  if (!dateStr) return "";
-  const d = new Date(dateStr);
-  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
-}
 
 type Props = {
   searchParams: Promise<{ page?: string }>;
@@ -83,7 +78,7 @@ export default async function NewsPage({ searchParams }: Props) {
                     <Link href={href} className="p-news-page__link">
                       <div className="p-news-page__meta">
                         <time className="p-news-page__date" dateTime={rawDate}>
-                          {formatDate(rawDate)}
+                          {formatDateJST(rawDate)}
                         </time>
                         <span className="p-news-page__cat">
                           {getCategoryName(item.category)}

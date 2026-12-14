@@ -6,6 +6,7 @@ import {
   type JSXConvertersFunction,
 } from "@payloadcms/richtext-lexical/react";
 import { getNewsDetail, getCategoryName, getServerAuthUser } from "@/libs/client";
+import { formatDateJST } from "@/libs/date";
 
 const newsRichTextConverters: JSXConvertersFunction = ({
   defaultConverters,
@@ -33,12 +34,6 @@ const newsRichTextConverters: JSXConvertersFunction = ({
 type Props = {
   params: Promise<{ id: string }>;
 };
-
-function formatDate(dateStr?: string) {
-  if (!dateStr) return "";
-  const d = new Date(dateStr);
-  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -167,7 +162,7 @@ export default async function NewsDetailPage({ params }: Props) {
         <div className="p-work-detail__inner js-fade">
           <div className="p-work-detail__meta">
             <time className="p-news-page__date" dateTime={rawDate}>
-              {formatDate(rawDate)}
+              {formatDateJST(rawDate)}
             </time>
             <span className="p-work-detail__cat">
               {getCategoryName(news.category)}
