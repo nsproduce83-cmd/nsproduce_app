@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 
 const MV_IMAGES_COL1 = [
@@ -20,20 +19,6 @@ const MV_IMAGES_COL2 = [
 ];
 
 export default function MvVisualTiles() {
-  const [isDesktop, setIsDesktop] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 769px)");
-    const update = () => setIsDesktop(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  if (!isDesktop) {
-    return null;
-  }
-
   return (
     <div className="p-mv__visual" aria-hidden="true">
       {/* 1列目（上方向へスクロール） */}
@@ -46,8 +31,8 @@ export default function MvVisualTiles() {
                 alt={img.alt}
                 width={420}
                 height={300}
-                sizes="260px"
-                quality={55}
+                sizes="(max-width: 768px) 160px, 260px"
+                quality={40}
                 loading="lazy"
                 fetchPriority="low"
                 className="p-mv__tile-img"
@@ -67,8 +52,8 @@ export default function MvVisualTiles() {
                 alt={img.alt}
                 width={420}
                 height={300}
-                sizes="260px"
-                quality={55}
+                sizes="(max-width: 768px) 160px, 260px"
+                quality={40}
                 loading="lazy"
                 fetchPriority="low"
                 className="p-mv__tile-img"

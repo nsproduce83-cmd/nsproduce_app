@@ -892,10 +892,11 @@ main {
 
   @include mq-sm {
     .p-mv {
-      animation: none;
-
       &::before,
-      &::after,
+      &::after {
+        filter: none;
+      }
+
       &__bg-slider {
         display: none;
       }
