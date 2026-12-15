@@ -15,6 +15,7 @@ import { Works } from "./collections/Works.ts";
 import { News } from "./collections/News.ts";
 import { AllowedMembers } from "./collections/AllowedMembers.ts";
 import { PushSubscriptions } from "./collections/PushSubscriptions.ts";
+import { Inquiries } from "./collections/Inquiries.ts";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -68,6 +69,7 @@ export default buildConfig({
     News,
     Categories,
     Media,
+    Inquiries,
     AllowedMembers,
     PushSubscriptions,
     Users,

@@ -71,6 +71,7 @@ export interface Config {
     news: News;
     categories: Category;
     media: Media;
+    inquiries: Inquiry;
     'allowed-members': AllowedMember;
     'push-subscriptions': PushSubscription;
     users: User;
@@ -85,6 +86,7 @@ export interface Config {
     news: NewsSelect<false> | NewsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     'allowed-members': AllowedMembersSelect<false> | AllowedMembersSelect<true>;
     'push-subscriptions': PushSubscriptionsSelect<false> | PushSubscriptionsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -214,6 +216,36 @@ export interface Category {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries".
+ */
+export interface Inquiry {
+  id: number;
+  status: 'new' | 'in_progress' | 'done';
+  name: string;
+  company?: string | null;
+  email: string;
+  inquiryType: string;
+  message: string;
+  /**
+   * 管理画面から送信した返信メールの履歴です
+   */
+  replies?:
+    | {
+        sentAt?: string | null;
+        subject?: string | null;
+        body?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * 対応履歴や見積もりメモなどを記録できます（ユーザーには非公開）
+   */
+  adminNote?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "allowed-members".
  */
 export interface AllowedMember {
@@ -301,6 +333,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'inquiries';
+        value: number | Inquiry;
       } | null)
     | ({
         relationTo: 'allowed-members';
@@ -422,6 +458,29 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "inquiries_select".
+ */
+export interface InquiriesSelect<T extends boolean = true> {
+  status?: T;
+  name?: T;
+  company?: T;
+  email?: T;
+  inquiryType?: T;
+  message?: T;
+  replies?:
+    | T
+    | {
+        sentAt?: T;
+        subject?: T;
+        body?: T;
+        id?: T;
+      };
+  adminNote?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -1,6 +1,7 @@
 "use server";
 
 import { Resend } from "resend";
+import { getPayloadClient } from "@/libs/client";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -58,6 +59,27 @@ export async function sendContactEmail(
   }
 
   try {
+    // 1. Payload CMS（Supabase Postgres）へお問い合わせ内容を保存
+    try {
+      const payload = await getPayloadClient();
+      await payload.create({
+        collection: "inquiries",
+        data: {
+          status: "new",
+          name,
+          company: company || undefined,
+          email,
+          inquiryType,
+          message,
+        },
+        overrideAccess: true,
+      });
+    } catch (dbError) {
+      // DB 保存で万が一エラーが出てもメール通知は継続する
+      console.error("Contact inquiry save error:", dbError);
+    }
+
+    // 2. 管理者通知メール ＋ 自動返信メールを送信
     await Promise.all([
       resend.emails.send({
         from: mailFrom,

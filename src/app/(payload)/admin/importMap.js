@@ -21,6 +21,7 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { InquiryReplyBox as InquiryReplyBox_9fb1f7507e9ea472cca7db4f2f710b06 } from '../../../components/payload/InquiryReplyBox.tsx'
 import { AdminIcon as AdminIcon_1bfa0bd75afddcf0ac9bdb8789864e15 } from '../../../components/payload/AdminIcon.tsx'
 import { AdminLogo as AdminLogo_adb19e1b6e4c7ce4f957cb16e2cd1204 } from '../../../components/payload/AdminLogo.tsx'
 import { AdminHeaderActions as AdminHeaderActions_16137252841f490fa3d1b1bda3925a67 } from '../../../components/payload/AdminHeaderActions.tsx'
@@ -52,6 +53,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "./components/payload/InquiryReplyBox.tsx#InquiryReplyBox": InquiryReplyBox_9fb1f7507e9ea472cca7db4f2f710b06,
   "./components/payload/AdminIcon.tsx#AdminIcon": AdminIcon_1bfa0bd75afddcf0ac9bdb8789864e15,
   "./components/payload/AdminLogo.tsx#AdminLogo": AdminLogo_adb19e1b6e4c7ce4f957cb16e2cd1204,
   "./components/payload/AdminHeaderActions.tsx#AdminHeaderActions": AdminHeaderActions_16137252841f490fa3d1b1bda3925a67,
