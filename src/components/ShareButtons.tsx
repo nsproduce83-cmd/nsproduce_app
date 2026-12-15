@@ -5,10 +5,47 @@ import { useState } from "react";
 type ShareButtonsProps = {
   url: string;
   title: string;
+  articleId?: string | number;
+  articleTitle?: string;
 };
 
-export default function ShareButtons({ url, title }: ShareButtonsProps) {
+type ShareEventType = "share_x" | "share_fb" | "share_line" | "share_copy";
+
+export default function ShareButtons({
+  url,
+  title,
+  articleId,
+  articleTitle,
+}: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
+
+  const trackShare = (eventType: ShareEventType) => {
+    try {
+      const path =
+        typeof window !== "undefined" ? window.location.pathname : "/";
+      const body = JSON.stringify({
+        eventType,
+        path,
+        articleType: "news",
+        articleId: articleId != null ? String(articleId) : undefined,
+        articleTitle: articleTitle || title,
+      });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(
+          "/track",
+          new Blob([body], { type: "text/plain;charset=UTF-8" })
+        );
+      } else {
+        fetch("/track", {
+          method: "POST",
+          body,
+          keepalive: true,
+        }).catch(() => {});
+      }
+    } catch {
+      // ignore
+    }
+  };
 
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);
@@ -18,6 +55,7 @@ export default function ShareButtons({ url, title }: ShareButtonsProps) {
   const lineHref = `https://social-plugins.line.me/lineit/share?url=${encodedUrl}`;
 
   const handleCopy = async () => {
+    trackShare("share_copy");
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -46,6 +84,7 @@ export default function ShareButtons({ url, title }: ShareButtonsProps) {
             href={xHref}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackShare("share_x")}
             className="c-share__btn c-share__btn--icon c-share__btn--x"
             aria-label="X でシェアする"
             title="X でシェアする"
@@ -61,6 +100,7 @@ export default function ShareButtons({ url, title }: ShareButtonsProps) {
             href={fbHref}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackShare("share_fb")}
             className="c-share__btn c-share__btn--icon c-share__btn--fb"
             aria-label="Facebook でシェアする"
             title="Facebook でシェアする"
@@ -76,6 +116,7 @@ export default function ShareButtons({ url, title }: ShareButtonsProps) {
             href={lineHref}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackShare("share_line")}
             className="c-share__btn c-share__btn--icon c-share__btn--line"
             aria-label="LINE でシェアする"
             title="LINE でシェアする"

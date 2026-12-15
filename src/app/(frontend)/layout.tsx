@@ -6,6 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CommonScript from "@/components/CommonScript";
 import SessionTimeout from "@/components/SessionTimeout";
+import PageViewTracker from "@/components/PageViewTracker";
 import "@/styles/globals.scss";
 
 const montserrat = Montserrat({
@@ -87,6 +88,7 @@ export default function RootLayout({
         <Footer />
         <CommonScript />
         <SessionTimeout />
+        <PageViewTracker />
       </body>
     </html>
   );

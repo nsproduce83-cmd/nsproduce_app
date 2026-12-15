@@ -16,6 +16,7 @@ import { News } from "./collections/News.ts";
 import { AllowedMembers } from "./collections/AllowedMembers.ts";
 import { PushSubscriptions } from "./collections/PushSubscriptions.ts";
 import { Inquiries } from "./collections/Inquiries.ts";
+import { AnalyticsEvents } from "./collections/AnalyticsEvents.ts";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -57,6 +58,9 @@ export default buildConfig({
       beforeLogin: [
         "./components/payload/AdminLoginTurnstile.tsx#AdminLoginTurnstile",
       ],
+      beforeDashboard: [
+        "./components/payload/AdminDashboard.tsx#AdminDashboard",
+      ],
     },
   },
   i18n: {
@@ -78,6 +82,7 @@ export default buildConfig({
     Inquiries,
     AllowedMembers,
     PushSubscriptions,
+    AnalyticsEvents,
     Users,
   ],
   editor: lexicalEditor(),

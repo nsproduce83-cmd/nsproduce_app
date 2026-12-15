@@ -219,6 +219,8 @@ export default async function NewsDetailPage({ params }: Props) {
             <ShareButtons
               url={`https://nsproduce.com/news/${news.id}`}
               title={`${news.title} | NSproduce`}
+              articleId={news.id}
+              articleTitle={news.title}
             />
           )}
 

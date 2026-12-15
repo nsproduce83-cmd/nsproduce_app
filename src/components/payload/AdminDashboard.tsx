@@ -1,0 +1,409 @@
+import React from "react";
+import type { Payload } from "payload";
+
+type Props = {
+  payload: Payload;
+};
+
+const jstKeyFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Tokyo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function toJSTDateKey(date: Date): string {
+  return jstKeyFormatter.format(date); // YYYY-MM-DD
+}
+
+function getLast7DaysJST(): { key: string; label: string }[] {
+  const days: { key: string; label: string }[] = [];
+  const now = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+    const key = toJSTDateKey(d);
+    const [, m, day] = key.split("-");
+    days.push({ key, label: `${Number(m)}/${Number(day)}` });
+  }
+  return days;
+}
+
+export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
+  const sevenDays = getLast7DaysJST();
+  const sevenDaysAgoISO = new Date(
+    Date.now() - 8 * 24 * 60 * 60 * 1000
+  ).toISOString();
+
+  const [
+    totalPvRes,
+    recentEventsRes,
+    allShareEventsRes,
+    articlePvEventsRes,
+    unreadInquiriesRes,
+    publishedNewsRes,
+    draftNewsRes,
+    publishedWorksRes,
+    draftWorksRes,
+    pushSubsRes,
+  ] = await Promise.all([
+    payload.count({
+      collection: "analytics-events",
+      where: { eventType: { equals: "pageview" } },
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: "analytics-events",
+      where: {
+        and: [
+          { eventType: { equals: "pageview" } },
+          { createdAt: { greater_than_equal: sevenDaysAgoISO } },
+        ],
+      },
+      limit: 5000,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: "analytics-events",
+      where: {
+        eventType: {
+          in: ["share_x", "share_fb", "share_line", "share_copy"],
+        },
+      },
+      limit: 5000,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: "analytics-events",
+      where: {
+        and: [
+          { eventType: { equals: "pageview" } },
+          { articleType: { in: ["news", "works"] } },
+        ],
+      },
+      limit: 5000,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: "inquiries",
+      where: { status: { equals: "new" } },
+      sort: "-createdAt",
+      limit: 3,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    payload.count({
+      collection: "news",
+      where: { _status: { equals: "published" } },
+      overrideAccess: true,
+    }),
+    payload.count({
+      collection: "news",
+      where: { _status: { equals: "draft" } },
+      overrideAccess: true,
+    }),
+    payload.count({
+      collection: "works",
+      where: { _status: { equals: "published" } },
+      overrideAccess: true,
+    }),
+    payload.count({
+      collection: "works",
+      where: { _status: { equals: "draft" } },
+      overrideAccess: true,
+    }),
+    payload.count({
+      collection: "push-subscriptions",
+      overrideAccess: true,
+    }),
+  ]);
+
+  // 直近 7 日間の日別 PV 集計
+  const dailyMap = new Map<string, number>();
+  for (const d of sevenDays) dailyMap.set(d.key, 0);
+  let last7DaysPv = 0;
+
+  for (const ev of recentEventsRes.docs) {
+    const key = toJSTDateKey(new Date(ev.createdAt));
+    if (dailyMap.has(key)) {
+      dailyMap.set(key, (dailyMap.get(key) || 0) + 1);
+      last7DaysPv++;
+    }
+  }
+
+  const dailySeries = sevenDays.map((d) => ({
+    ...d,
+    count: dailyMap.get(d.key) || 0,
+  }));
+  const maxDailyPv = Math.max(1, ...dailySeries.map((d) => d.count));
+
+  // SNS シェア内訳集計
+  const shareBreakdown = {
+    share_x: 0,
+    share_fb: 0,
+    share_line: 0,
+    share_copy: 0,
+  };
+  const articleShareMap = new Map<string, number>();
+
+  for (const ev of allShareEventsRes.docs) {
+    if (ev.eventType in shareBreakdown) {
+      shareBreakdown[ev.eventType as keyof typeof shareBreakdown]++;
+    }
+    if (ev.path) {
+      articleShareMap.set(ev.path, (articleShareMap.get(ev.path) || 0) + 1);
+    }
+  }
+  const totalShares = allShareEventsRes.totalDocs;
+
+  // 人気記事ランキング（TOP 5）
+  const articleMap = new Map<
+    string,
+    {
+      path: string;
+      title: string;
+      articleType: string;
+      articleId: string;
+      views: number;
+      shares: number;
+    }
+  >();
+
+  for (const ev of articlePvEventsRes.docs) {
+    const existing = articleMap.get(ev.path);
+    if (existing) {
+      existing.views++;
+      if (!existing.title && ev.articleTitle) {
+        existing.title = ev.articleTitle;
+      }
+    } else {
+      articleMap.set(ev.path, {
+        path: ev.path,
+        title: ev.articleTitle || ev.path,
+        articleType: ev.articleType || "news",
+        articleId: ev.articleId || "",
+        views: 1,
+        shares: articleShareMap.get(ev.path) || 0,
+      });
+    }
+  }
+
+  const topArticles = Array.from(articleMap.values())
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 5);
+  const maxArticleViews = Math.max(1, topArticles[0]?.views || 1);
+
+  const unreadCount = unreadInquiriesRes.totalDocs;
+  const totalPublished = publishedNewsRes.totalDocs + publishedWorksRes.totalDocs;
+  const totalDrafts = draftNewsRes.totalDocs + draftWorksRes.totalDocs;
+
+  return (
+    <section className="nsp-dash" aria-label="サイト分析ダッシュボード">
+      <div className="nsp-dash__header">
+        <div>
+          <span className="nsp-dash__eyebrow">NSPRODUCE ANALYTICS</span>
+          <h2 className="nsp-dash__title">サイト状況ダッシュボード</h2>
+        </div>
+        <div className="nsp-dash__quick-links">
+          <a
+            href="/ns-console-4383/collections/news/create"
+            className="nsp-dash__quick-btn nsp-dash__quick-btn--primary"
+          >
+            ＋ お知らせを書く
+          </a>
+          <a
+            href="/ns-console-4383/collections/works/create"
+            className="nsp-dash__quick-btn"
+          >
+            ＋ 制作実績を追加
+          </a>
+        </div>
+      </div>
+
+      {/* KPI カード 4 枚 */}
+      <div className="nsp-dash__kpis">
+        <div className="nsp-dash__kpi">
+          <span className="nsp-dash__kpi-label">累計ページ閲覧数（PV）</span>
+          <p className="nsp-dash__kpi-value">
+            {totalPvRes.totalDocs.toLocaleString()}
+          </p>
+          <span className="nsp-dash__kpi-sub">
+            直近 7 日間：<strong>{last7DaysPv.toLocaleString()}</strong> PV
+          </span>
+        </div>
+
+        <div className="nsp-dash__kpi">
+          <span className="nsp-dash__kpi-label">SNS シェア合計</span>
+          <p className="nsp-dash__kpi-value">{totalShares.toLocaleString()}</p>
+          <span className="nsp-dash__kpi-sub">
+            X {shareBreakdown.share_x} / FB {shareBreakdown.share_fb} / LINE{" "}
+            {shareBreakdown.share_line} / URL {shareBreakdown.share_copy}
+          </span>
+        </div>
+
+        <a
+          href="/ns-console-4383/collections/inquiries"
+          className={`nsp-dash__kpi nsp-dash__kpi--link ${
+            unreadCount > 0 ? "nsp-dash__kpi--alert" : ""
+          }`}
+        >
+          <span className="nsp-dash__kpi-label">未対応のお問い合わせ</span>
+          <p className="nsp-dash__kpi-value">{unreadCount}</p>
+          <span className="nsp-dash__kpi-sub">
+            {unreadCount > 0
+              ? "クリックして返信・確認する →"
+              : "未対応の問い合わせはありません"}
+          </span>
+        </a>
+
+        <div className="nsp-dash__kpi">
+          <span className="nsp-dash__kpi-label">公開コンテンツ / 通知購読</span>
+          <p className="nsp-dash__kpi-value">
+            {totalPublished}
+            <span className="nsp-dash__kpi-unit">記事</span>
+          </p>
+          <span className="nsp-dash__kpi-sub">
+            下書き {totalDrafts}件 ／ 通知購読{" "}
+            <strong>{pushSubsRes.totalDocs}</strong>端末
+          </span>
+        </div>
+      </div>
+
+      {/* メイン 2 カラム（左：7日間グラフ＋シェア内訳 ／ 右：人気記事＋未対応お問い合わせ） */}
+      <div className="nsp-dash__grid">
+        {/* 左カラム */}
+        <div className="nsp-dash__panel">
+          <div className="nsp-dash__panel-head">
+            <h3 className="nsp-dash__panel-title">直近 7 日間のアクセス推移</h3>
+            <span className="nsp-dash__panel-meta">日本時間（JST）</span>
+          </div>
+
+          <div className="nsp-dash__chart" role="img" aria-label="直近7日間のPV推移">
+            {dailySeries.map((day) => {
+              const heightPct =
+                day.count > 0 ? Math.max(10, Math.round((day.count / maxDailyPv) * 100)) : 4;
+              return (
+                <div key={day.key} className="nsp-dash__bar-col">
+                  <span className="nsp-dash__bar-count">{day.count}</span>
+                  <div className="nsp-dash__bar-track">
+                    <div
+                      className={`nsp-dash__bar-fill ${
+                        day.count === 0 ? "is-empty" : ""
+                      }`}
+                      style={{ height: `${heightPct}%` }}
+                    />
+                  </div>
+                  <span className="nsp-dash__bar-label">{day.label}</span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* シェア内訳 */}
+          <div className="nsp-dash__shares">
+            <h4 className="nsp-dash__sub-title">シェアボタン内訳</h4>
+            <div className="nsp-dash__share-pills">
+              <div className="nsp-dash__share-pill">
+                <span>X</span>
+                <strong>{shareBreakdown.share_x}</strong>
+              </div>
+              <div className="nsp-dash__share-pill">
+                <span>Facebook</span>
+                <strong>{shareBreakdown.share_fb}</strong>
+              </div>
+              <div className="nsp-dash__share-pill">
+                <span>LINE</span>
+                <strong>{shareBreakdown.share_line}</strong>
+              </div>
+              <div className="nsp-dash__share-pill">
+                <span>URLコピー</span>
+                <strong>{shareBreakdown.share_copy}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 右カラム */}
+        <div className="nsp-dash__panel">
+          <div className="nsp-dash__panel-head">
+            <h3 className="nsp-dash__panel-title">人気記事ランキング（TOP 5）</h3>
+            <span className="nsp-dash__panel-meta">PV / シェア数</span>
+          </div>
+
+          {topArticles.length > 0 ? (
+            <ol className="nsp-dash__ranking">
+              {topArticles.map((art, idx) => {
+                const editHref =
+                  art.articleId && /^\d+$/.test(art.articleId)
+                    ? `/ns-console-4383/collections/${art.articleType}/${art.articleId}`
+                    : art.path;
+                const widthPct = Math.max(
+                  8,
+                  Math.round((art.views / maxArticleViews) * 100)
+                );
+
+                return (
+                  <li key={art.path} className="nsp-dash__rank-item">
+                    <a href={editHref} className="nsp-dash__rank-link">
+                      <span className="nsp-dash__rank-num">{idx + 1}</span>
+                      <div className="nsp-dash__rank-body">
+                        <div className="nsp-dash__rank-row">
+                          <span className="nsp-dash__rank-tag">
+                            {art.articleType === "works" ? "WORKS" : "NEWS"}
+                          </span>
+                          <span className="nsp-dash__rank-title">
+                            {art.title}
+                          </span>
+                        </div>
+                        <div className="nsp-dash__rank-bar-wrap">
+                          <div
+                            className="nsp-dash__rank-bar"
+                            style={{ width: `${widthPct}%` }}
+                          />
+                        </div>
+                      </div>
+                      <div className="nsp-dash__rank-stats">
+                        <strong>{art.views} PV</strong>
+                        {art.shares > 0 && <span>{art.shares} シェア</span>}
+                      </div>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p className="nsp-dash__empty">
+              まだ記事の閲覧データがありません。公開ページの閲覧やシェアボタンのクリックがあると自動で集計されます。
+            </p>
+          )}
+
+          {unreadInquiriesRes.docs.length > 0 && (
+            <div className="nsp-dash__inquiries">
+              <h4 className="nsp-dash__sub-title">未対応のお問い合わせ</h4>
+              <ul className="nsp-dash__inquiry-list">
+                {unreadInquiriesRes.docs.map((inq) => (
+                  <li key={inq.id}>
+                    <a
+                      href={`/ns-console-4383/collections/inquiries/${inq.id}`}
+                      className="nsp-dash__inquiry-link"
+                    >
+                      <span className="nsp-dash__inquiry-badge">未対応</span>
+                      <span className="nsp-dash__inquiry-name">
+                        {inq.name} 様（{inq.inquiryType}）
+                      </span>
+                      <span className="nsp-dash__inquiry-arrow">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default AdminDashboard;
