@@ -8,6 +8,8 @@ export const AdminHeaderActions: React.FC = () => {
         target="_blank"
         rel="noopener noreferrer"
         className="nsp-admin-actions__btn nsp-admin-actions__btn--site"
+        aria-label="サイトを見る"
+        title="サイトを見る"
       >
         <svg
           width="14"
@@ -24,12 +26,14 @@ export const AdminHeaderActions: React.FC = () => {
           <polyline points="15 3 21 3 21 9" />
           <line x1="10" y1="14" x2="21" y2="3" />
         </svg>
-        <span>サイトを見る</span>
+        <span className="nsp-admin-actions__label">サイトを見る</span>
       </a>
 
       <a
         href="/ns-console-4383/logout"
         className="nsp-admin-actions__btn nsp-admin-actions__btn--logout"
+        aria-label="ログアウト"
+        title="ログアウト"
       >
         <svg
           width="14"
@@ -46,7 +50,7 @@ export const AdminHeaderActions: React.FC = () => {
           <polyline points="16 17 21 12 16 7" />
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
-        <span>ログアウト</span>
+        <span className="nsp-admin-actions__label">ログアウト</span>
       </a>
     </div>
   );

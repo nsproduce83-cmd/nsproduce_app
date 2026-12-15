@@ -108,9 +108,15 @@
   padding-top: 28px;
 }
 
+.template-default__wrap > .dashboard,
+.template-default__wrap > main,
+.collection-list__wrap {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
 .document-fields__edit,
 .document-fields__sidebar-wrap {
-  padding-bottom: 180px;
+  padding-bottom: calc(180px + env(safe-area-inset-bottom, 0px));
 }
 
 /* ---------- サイドバーナビゲーション（メニュー風デザイン） ---------- */
@@ -305,6 +311,23 @@ select:focus-visible {
   background-color: rgba(232, 56, 173, 0.1);
   border-color: var(--nsp-pink);
   color: var(--nsp-pink);
+}
+
+@media (max-width: 768px) {
+  .nsp-admin-actions {
+    gap: 6px;
+  }
+
+  .nsp-admin-actions__btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .nsp-admin-actions__label {
+    display: none;
+  }
 }
 
 /* ---------- リッチテキストエディタ（Lexical）の見出し・段落の余白調整 ---------- */
