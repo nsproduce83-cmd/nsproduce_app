@@ -7,11 +7,23 @@ import {
 } from "@payloadcms/richtext-lexical/react";
 import { getNewsDetail, getCategoryName, getServerAuthUser } from "@/libs/client";
 import { formatDateJST } from "@/libs/date";
+import ShareButtons from "@/components/ShareButtons";
 
 const newsRichTextConverters: JSXConvertersFunction = ({
   defaultConverters,
 }) => ({
   ...defaultConverters,
+  paragraph: (args) => {
+    const hasUploadChild = args.node.children?.some(
+      (child) => child.type === "upload"
+    );
+    if (hasUploadChild) {
+      return <>{args.nodesToJSX({ nodes: args.node.children })}</>;
+    }
+    return typeof defaultConverters.paragraph === "function"
+      ? defaultConverters.paragraph(args)
+      : null;
+  },
   upload: (args) => {
     const rendered =
       typeof defaultConverters.upload === "function"
@@ -50,7 +62,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         },
       };
     }
-    return { title: `${news.title} | NEWS` };
+    return {
+      title: `${news.title} | NEWS`,
+      openGraph: {
+        title: `${news.title} | NSproduce`,
+        url: `https://nsproduce.com/news/${news.id}`,
+        type: "article",
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: `${news.title} | NSproduce`,
+      },
+    };
   } catch {
     return { title: "お知らせ詳細" };
   }
@@ -173,6 +196,13 @@ export default async function NewsDetailPage({ params }: Props) {
             <div className="p-work-detail__body">
               <RichText data={news.content} converters={newsRichTextConverters} />
             </div>
+          )}
+
+          {!news.membersOnly && (
+            <ShareButtons
+              url={`https://nsproduce.com/news/${news.id}`}
+              title={`${news.title} | NSproduce`}
+            />
           )}
 
           <div className="p-work-detail__back">
