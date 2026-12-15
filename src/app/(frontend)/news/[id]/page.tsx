@@ -2,17 +2,33 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  LinkJSXConverter,
   RichText,
   type JSXConvertersFunction,
 } from "@payloadcms/richtext-lexical/react";
 import { getNewsDetail, getCategoryName, getServerAuthUser } from "@/libs/client";
 import { formatDateJST } from "@/libs/date";
 import ShareButtons from "@/components/ShareButtons";
+import ArticleLightbox from "@/components/ArticleLightbox";
 
 const newsRichTextConverters: JSXConvertersFunction = ({
   defaultConverters,
 }) => ({
   ...defaultConverters,
+  ...LinkJSXConverter({
+    internalDocToHref: ({ linkNode }) => {
+      const relationTo = linkNode.fields.doc?.relationTo;
+      const value = linkNode.fields.doc?.value;
+      const id =
+        typeof value === "object" && value !== null && "id" in value
+          ? value.id
+          : value;
+      if (!id) return "/";
+      if (relationTo === "news") return `/news/${id}`;
+      if (relationTo === "works") return `/works/${id}`;
+      return "/";
+    },
+  }),
   paragraph: (args) => {
     const hasUploadChild = args.node.children?.some(
       (child) => child.type === "upload"
@@ -210,9 +226,11 @@ export default async function NewsDetailPage({ params }: Props) {
           </div>
 
           {news.content && (
-            <div className="p-work-detail__body">
-              <RichText data={news.content} converters={newsRichTextConverters} />
-            </div>
+            <ArticleLightbox>
+              <div className="p-work-detail__body">
+                <RichText data={news.content} converters={newsRichTextConverters} />
+              </div>
+            </ArticleLightbox>
           )}
 
           {!news.membersOnly && (

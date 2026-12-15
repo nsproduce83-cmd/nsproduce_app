@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getWorkDetail, getMediaObject, getServerAuthUser } from "@/libs/client";
+import ArticleLightbox from "@/components/ArticleLightbox";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -148,15 +149,17 @@ export default async function WorkDetailPage({ params }: Props) {
           </div>
 
           {/* 画像（image） */}
-          <div className="p-work-detail__thumb">
-            <Image
-              src={image?.url || "/images/noimage.webp"}
-              alt={image?.alt || work.title}
-              width={image?.width || 1200}
-              height={image?.height || 800}
-              priority
-            />
-          </div>
+          <ArticleLightbox>
+            <div className="p-work-detail__thumb">
+              <Image
+                src={image?.url || "/images/noimage.webp"}
+                alt={image?.alt || work.title}
+                width={image?.width || 1200}
+                height={image?.height || 800}
+                priority
+              />
+            </div>
+          </ArticleLightbox>
 
           {/* 内容（body：テキストエリアの改行を保持して表示） */}
           {work.body && (
