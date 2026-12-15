@@ -560,6 +560,16 @@ select:focus-visible {
 /* ---------- カスタム検証ダッシュボード（AdminDashboard） ---------- */
 .nsp-dash {
   margin-bottom: 36px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.nsp-dash *,
+.nsp-dash *::before,
+.nsp-dash *::after {
+  box-sizing: border-box;
 }
 
 .nsp-dash__header {
@@ -647,6 +657,7 @@ select:focus-visible {
 }
 
 .nsp-dash__kpi {
+  min-width: 0;
   padding: 18px 20px;
   border-radius: 12px;
   border: 1px solid var(--theme-border-color);
@@ -717,6 +728,9 @@ select:focus-visible {
 }
 
 .nsp-dash__panel {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   padding: 20px 22px;
   border-radius: 12px;
   border: 1px solid var(--theme-border-color);
@@ -724,6 +738,21 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .nsp-dash__panel {
+    padding: 16px 14px;
+  }
+
+  .nsp-dash__chart {
+    gap: 4px;
+    padding: 12px 4px 4px;
+  }
+
+  .nsp-dash__bar-label {
+    font-size: 10px;
+  }
 }
 
 .nsp-dash__panel-head {
@@ -841,10 +870,18 @@ select:focus-visible {
   gap: 10px;
 }
 
+.nsp-dash__rank-item {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .nsp-dash__rank-link {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   padding: 8px 10px;
   border-radius: 8px;
   text-decoration: none;
@@ -880,6 +917,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   margin-bottom: 5px;
 }
 
@@ -958,6 +996,9 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   padding: 8px 10px;
   border-radius: 8px;
   background-color: rgba(232, 56, 173, 0.06);
