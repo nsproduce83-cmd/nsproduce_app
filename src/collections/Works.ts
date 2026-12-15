@@ -11,7 +11,10 @@ export const Works: CollectionConfig = {
   admin: {
     group: "メニュー",
     useAsTitle: "title",
-    defaultColumns: ["title", "category", "publishedAt", "updatedAt"],
+    defaultColumns: ["title", "_status", "category", "publishedAt", "updatedAt"],
+  },
+  versions: {
+    drafts: true,
   },
   access: {
     // 制作実績は会員限定のため、REST API からの未認証アクセスを遮断（Next.js サーバー側は Local API 経由で取得）
@@ -19,9 +22,11 @@ export const Works: CollectionConfig = {
   },
   hooks: {
     afterChange: [
-      async ({ doc, operation, req }) => {
+      async ({ doc, previousDoc, req }) => {
         await safeRevalidateTags(["works"]);
-        if (operation === "create") {
+        const isNewlyPublished =
+          doc._status === "published" && previousDoc?._status !== "published";
+        if (isNewlyPublished) {
           await sendPushNotificationToAll(req.payload, {
             title: "NSproduce｜制作実績を公開しました",
             body: "新しい会員限定の制作実績が公開されました。ログインしてご覧ください。",

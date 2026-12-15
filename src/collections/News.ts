@@ -11,7 +11,10 @@ export const News: CollectionConfig = {
   admin: {
     group: "メニュー",
     useAsTitle: "title",
-    defaultColumns: ["title", "category", "membersOnly", "publishedAt"],
+    defaultColumns: ["title", "_status", "category", "membersOnly", "publishedAt"],
+  },
+  versions: {
+    drafts: true,
   },
   access: {
     // REST API では未認証時に会員限定記事を返さない（Next.js サーバー側は Local API 経由で取得）
@@ -26,9 +29,11 @@ export const News: CollectionConfig = {
   },
   hooks: {
     afterChange: [
-      async ({ doc, operation, req }) => {
+      async ({ doc, previousDoc, req }) => {
         await safeRevalidateTags(["news"]);
-        if (operation === "create") {
+        const isNewlyPublished =
+          doc._status === "published" && previousDoc?._status !== "published";
+        if (isNewlyPublished) {
           const isRestricted = Boolean(doc.membersOnly);
           await sendPushNotificationToAll(req.payload, {
             title: isRestricted

@@ -49,6 +49,9 @@ const fetchWorksListCached = unstable_cache(
     const payload = await getPayloadClient();
     const res = await payload.find({
       collection: "works",
+      where: {
+        _status: { equals: "published" },
+      },
       limit,
       sort,
       page,
@@ -75,6 +78,9 @@ const fetchNewsListCached = unstable_cache(
     const payload = await getPayloadClient();
     const res = await payload.find({
       collection: "news",
+      where: {
+        _status: { equals: "published" },
+      },
       limit,
       sort,
       page,
@@ -107,7 +113,7 @@ const fetchWorkDetailCached = unstable_cache(
           id: Number(idOrLegacyId),
           depth: 1,
         });
-        if (doc) return doc;
+        if (doc && doc._status === "published") return doc;
       } catch {
         // fallback to legacyId
       }
@@ -116,7 +122,10 @@ const fetchWorkDetailCached = unstable_cache(
     const byLegacy = await payload.find({
       collection: "works",
       where: {
-        legacyId: { equals: idOrLegacyId },
+        and: [
+          { legacyId: { equals: idOrLegacyId } },
+          { _status: { equals: "published" } },
+        ],
       },
       limit: 1,
       depth: 1,
@@ -142,7 +151,7 @@ const fetchNewsDetailCached = unstable_cache(
           id: Number(idOrLegacyId),
           depth: 1,
         });
-        if (doc) return doc;
+        if (doc && doc._status === "published") return doc;
       } catch {
         // fallback to legacyId
       }
@@ -151,7 +160,10 @@ const fetchNewsDetailCached = unstable_cache(
     const byLegacy = await payload.find({
       collection: "news",
       where: {
-        legacyId: { equals: idOrLegacyId },
+        and: [
+          { legacyId: { equals: idOrLegacyId } },
+          { _status: { equals: "published" } },
+        ],
       },
       limit: 1,
       depth: 1,
