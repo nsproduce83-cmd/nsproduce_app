@@ -39,11 +39,22 @@ export default buildConfig({
     },
     meta: {
       titleSuffix: " | NSproduce 管理画面",
+      manifest: "/admin-manifest.webmanifest",
+      appleWebApp: {
+        capable: true,
+        statusBarStyle: "black-translucent",
+        title: "NSP 管理",
+      },
       icons: [
         {
           rel: "icon",
           type: "image/png",
           url: "/images/admin-favicon.png",
+        },
+        {
+          rel: "apple-touch-icon",
+          type: "image/png",
+          url: "/icons/admin-icon-192x192.png",
         },
       ],
     },
