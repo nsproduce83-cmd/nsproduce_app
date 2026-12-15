@@ -49,13 +49,21 @@ export const metadata: Metadata = {
     siteName: "NSproduce｜フリーランスのWEB制作・CMS構築",
     locale: "ja_JP",
     type: "website",
-    // ※ src/app/opengraph-image.png を置いていれば images の指定は自動で補完されます
+    images: [
+      {
+        url: "/images/ogp.jpg",
+        width: 1376,
+        height: 768,
+        alt: "NSproduce｜フリーランスのWEB制作・CMS構築",
+      },
+    ],
   },
 
   twitter: {
     card: "summary_large_image",
     title: "NSproduce｜フリーランスのWEB制作・CMS構築",
     description: "WEB制作・CMS構築ならお任せください。お見積もり、お問い合わせも受付中です。",
+    images: ["/images/ogp.jpg"],
   },
 };
 

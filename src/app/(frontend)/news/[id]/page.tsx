@@ -62,16 +62,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         },
       };
     }
+    const pageTitle = `${news.title} | NSproduce`;
+    const pageDesc = `${news.title} - NSproduceからのお知らせ・最新情報です。`;
+
     return {
       title: `${news.title} | NEWS`,
+      description: pageDesc,
       openGraph: {
-        title: `${news.title} | NSproduce`,
+        title: pageTitle,
+        description: pageDesc,
         url: `https://nsproduce.com/news/${news.id}`,
+        siteName: "NSproduce｜フリーランスのWEB制作・CMS構築",
+        locale: "ja_JP",
         type: "article",
+        images: [
+          {
+            url: "/images/ogp.jpg",
+            width: 1376,
+            height: 768,
+            alt: news.title,
+          },
+        ],
       },
       twitter: {
         card: "summary_large_image",
-        title: `${news.title} | NSproduce`,
+        title: pageTitle,
+        description: pageDesc,
+        images: ["/images/ogp.jpg"],
       },
     };
   } catch {
