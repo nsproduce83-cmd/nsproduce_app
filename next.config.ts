@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   },
   reactStrictMode: false,
   reactCompiler: true,
+  serverExternalPackages: ["web-push"],
   images: {
     qualities: [40, 50, 55, 60, 75],
     remotePatterns: [

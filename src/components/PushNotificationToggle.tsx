@@ -72,7 +72,9 @@ export default function PushNotificationToggle({ variant = "bar" }: Props) {
       }
 
       try {
-        const reg = await navigator.serviceWorker.getRegistration("/sw.js");
+        const reg =
+          (await navigator.serviceWorker.getRegistration("/")) ??
+          (await navigator.serviceWorker.getRegistration());
         if (reg) {
           const existing = await reg.pushManager.getSubscription();
           setIsSubscribed(Boolean(existing));
