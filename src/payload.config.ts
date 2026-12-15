@@ -28,6 +28,9 @@ const hasS3Config = Boolean(
 );
 
 export default buildConfig({
+  routes: {
+    admin: "/ns-console-4383",
+  },
   admin: {
     user: Users.slug,
     importMap: {
@@ -50,6 +53,9 @@ export default buildConfig({
       },
       actions: [
         "./components/payload/AdminHeaderActions.tsx#AdminHeaderActions",
+      ],
+      beforeLogin: [
+        "./components/payload/AdminLoginTurnstile.tsx#AdminLoginTurnstile",
       ],
     },
   },

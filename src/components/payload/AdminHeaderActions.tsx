@@ -28,7 +28,7 @@ export const AdminHeaderActions: React.FC = () => {
       </a>
 
       <a
-        href="/admin/logout"
+        href="/ns-console-4383/logout"
         className="nsp-admin-actions__btn nsp-admin-actions__btn--logout"
       >
         <svg

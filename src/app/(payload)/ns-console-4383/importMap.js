@@ -25,6 +25,7 @@ import { InquiryReplyBox as InquiryReplyBox_9fb1f7507e9ea472cca7db4f2f710b06 } f
 import { AdminIcon as AdminIcon_1bfa0bd75afddcf0ac9bdb8789864e15 } from '../../../components/payload/AdminIcon.tsx'
 import { AdminLogo as AdminLogo_adb19e1b6e4c7ce4f957cb16e2cd1204 } from '../../../components/payload/AdminLogo.tsx'
 import { AdminHeaderActions as AdminHeaderActions_16137252841f490fa3d1b1bda3925a67 } from '../../../components/payload/AdminHeaderActions.tsx'
+import { AdminLoginTurnstile as AdminLoginTurnstile_8869ecfc3fb6472003dc0d985f27c323 } from '../../../components/payload/AdminLoginTurnstile.tsx'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -57,6 +58,7 @@ export const importMap = {
   "./components/payload/AdminIcon.tsx#AdminIcon": AdminIcon_1bfa0bd75afddcf0ac9bdb8789864e15,
   "./components/payload/AdminLogo.tsx#AdminLogo": AdminLogo_adb19e1b6e4c7ce4f957cb16e2cd1204,
   "./components/payload/AdminHeaderActions.tsx#AdminHeaderActions": AdminHeaderActions_16137252841f490fa3d1b1bda3925a67,
+  "./components/payload/AdminLoginTurnstile.tsx#AdminLoginTurnstile": AdminLoginTurnstile_8869ecfc3fb6472003dc0d985f27c323,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

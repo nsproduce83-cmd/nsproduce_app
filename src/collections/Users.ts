@@ -1,4 +1,9 @@
-import type { CollectionConfig } from "payload";
+import { APIError, type CollectionConfig } from "payload";
+import {
+  ADMIN_TURNSTILE_COOKIE,
+  extractCookieValue,
+  verifyTurnstilePassToken,
+} from "../libs/adminTurnstile.ts";
 
 export const Users: CollectionConfig = {
   slug: "users",
@@ -10,6 +15,26 @@ export const Users: CollectionConfig = {
     group: "管理・設定",
     useAsTitle: "email",
   },
-  auth: true,
+  auth: {
+    maxLoginAttempts: 5,
+    lockTime: 15 * 60 * 1000, // 5回失敗で15分間ロック
+  },
+  hooks: {
+    beforeLogin: [
+      ({ req }) => {
+        if (!process.env.TURNSTILE_SECRET_KEY) {
+          return;
+        }
+        const cookieHeader = req.headers?.get("cookie");
+        const token = extractCookieValue(cookieHeader, ADMIN_TURNSTILE_COOKIE);
+        if (!verifyTurnstilePassToken(token)) {
+          throw new APIError(
+            "セキュリティ認証（Turnstile）を完了してからログインしてください。",
+            403
+          );
+        }
+      },
+    ],
+  },
   fields: [],
 };
