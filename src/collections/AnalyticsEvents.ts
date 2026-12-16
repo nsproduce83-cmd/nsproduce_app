@@ -9,7 +9,15 @@ export const AnalyticsEvents: CollectionConfig = {
   admin: {
     group: "管理・設定",
     useAsTitle: "path",
-    defaultColumns: ["eventType", "path", "articleTitle", "createdAt"],
+    defaultColumns: [
+      "eventType",
+      "path",
+      "device",
+      "browser",
+      "region",
+      "ipAddress",
+      "createdAt",
+    ],
   },
   access: {
     read: ({ req: { user } }) => Boolean(user),
@@ -58,6 +66,42 @@ export const AnalyticsEvents: CollectionConfig = {
       name: "articleTitle",
       label: "ページ / 記事タイトル",
       type: "text",
+    },
+    {
+      name: "ipAddress",
+      label: "IPアドレス",
+      type: "text",
+      index: true,
+    },
+    {
+      name: "region",
+      label: "アクセス地域",
+      type: "text",
+    },
+    {
+      name: "device",
+      label: "デバイス",
+      type: "text",
+    },
+    {
+      name: "browser",
+      label: "ブラウザ",
+      type: "text",
+    },
+    {
+      name: "os",
+      label: "OS",
+      type: "text",
+    },
+    {
+      name: "referrer",
+      label: "流入元（リファラー）",
+      type: "text",
+    },
+    {
+      name: "userAgent",
+      label: "ユーザーエージェント",
+      type: "textarea",
     },
   ],
 };

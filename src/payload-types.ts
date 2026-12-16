@@ -281,6 +281,13 @@ export interface AnalyticsEvent {
   articleType?: ('news' | 'works' | 'page') | null;
   articleId?: string | null;
   articleTitle?: string | null;
+  ipAddress?: string | null;
+  region?: string | null;
+  device?: string | null;
+  browser?: string | null;
+  os?: string | null;
+  referrer?: string | null;
+  userAgent?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -534,6 +541,13 @@ export interface AnalyticsEventsSelect<T extends boolean = true> {
   articleType?: T;
   articleId?: T;
   articleTitle?: T;
+  ipAddress?: T;
+  region?: T;
+  device?: T;
+  browser?: T;
+  os?: T;
+  referrer?: T;
+  userAgent?: T;
   updatedAt?: T;
   createdAt?: T;
 }

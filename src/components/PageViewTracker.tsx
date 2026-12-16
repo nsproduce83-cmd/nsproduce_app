@@ -64,6 +64,7 @@ export default function PageViewTracker() {
         articleType,
         articleId,
         articleTitle: cleanTitle || pathname,
+        referrer: document.referrer ? document.referrer.slice(0, 300) : undefined,
       });
     }, 450);
 

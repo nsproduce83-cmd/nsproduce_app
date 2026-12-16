@@ -19,6 +19,51 @@ type AllowedEvent =
 const BOT_UA_PATTERN =
   /bot|crawl|spider|slurp|lighthouse|pagespeed|headless|preview|facebookexternalhit|twitterbot|line-poker/i;
 
+function parseUserAgent(ua: string) {
+  let device = "PC";
+  if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) {
+    device = "タブレット";
+  } else if (/Mobile|iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua)) {
+    device = "スマホ";
+  }
+
+  let os = "その他";
+  if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
+  else if (/Android/i.test(ua)) os = "Android";
+  else if (/Mac OS X|Macintosh/i.test(ua)) os = "macOS";
+  else if (/Windows/i.test(ua)) os = "Windows";
+  else if (/Linux/i.test(ua)) os = "Linux";
+
+  let browser = "その他";
+  if (/Line\//i.test(ua)) browser = "LINE";
+  else if (/Edg\//i.test(ua)) browser = "Edge";
+  else if (/OPR\/|Opera/i.test(ua)) browser = "Opera";
+  else if (/CriOS|Chrome\//i.test(ua)) browser = "Chrome";
+  else if (/FxiOS|Firefox\//i.test(ua)) browser = "Firefox";
+  else if (/Safari\//i.test(ua)) browser = "Safari";
+
+  return { device, os, browser };
+}
+
+function extractClientIp(req: NextRequest): string | undefined {
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) {
+    const first = xff.split(",")[0]?.trim();
+    if (first) return first.slice(0, 64);
+  }
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  return realIp ? realIp.slice(0, 64) : undefined;
+}
+
+function extractVercelRegion(req: NextRequest): string | undefined {
+  const country = req.headers.get("x-vercel-ip-country")?.trim();
+  const cityRaw = req.headers.get("x-vercel-ip-city")?.trim();
+  const city = cityRaw ? decodeURIComponent(cityRaw) : undefined;
+  if (country && city) return `${country} / ${city}`;
+  if (country) return country;
+  return undefined;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const ua = req.headers.get("user-agent") || "";
@@ -27,7 +72,7 @@ export async function POST(req: NextRequest) {
     }
 
     const raw = await req.text();
-    if (!raw || raw.length > 2048) {
+    if (!raw || raw.length > 4096) {
       return new NextResponse(null, { status: 204 });
     }
 
@@ -37,6 +82,7 @@ export async function POST(req: NextRequest) {
       articleType?: string;
       articleId?: string;
       articleTitle?: string;
+      referrer?: string;
     };
 
     const eventType = data.eventType as AllowedEvent | undefined;
@@ -59,6 +105,14 @@ export async function POST(req: NextRequest) {
         ? data.articleType
         : "page";
 
+    const { device, os, browser } = parseUserAgent(ua);
+    const ipAddress = extractClientIp(req);
+    const region = extractVercelRegion(req);
+    const referrer =
+      typeof data.referrer === "string" && data.referrer.trim()
+        ? data.referrer.trim().slice(0, 300)
+        : undefined;
+
     const payload = await getPayloadClient();
     await payload.create({
       collection: "analytics-events",
@@ -74,6 +128,13 @@ export async function POST(req: NextRequest) {
           typeof data.articleTitle === "string"
             ? data.articleTitle.slice(0, 160)
             : undefined,
+        ipAddress,
+        region,
+        device,
+        browser,
+        os,
+        referrer,
+        userAgent: ua ? ua.slice(0, 500) : undefined,
       },
       overrideAccess: true,
     });
