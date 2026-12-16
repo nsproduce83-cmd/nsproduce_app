@@ -66,6 +66,14 @@ function extractVercelRegion(req: NextRequest): string | undefined {
 
 export async function POST(req: NextRequest) {
   try {
+    // ローカル開発環境・管理画面ログイン中のアクセスは計測から除外
+    if (
+      process.env.NODE_ENV !== "production" ||
+      Boolean(req.cookies.get("payload-token")?.value)
+    ) {
+      return new NextResponse(null, { status: 204 });
+    }
+
     const ua = req.headers.get("user-agent") || "";
     if (BOT_UA_PATTERN.test(ua)) {
       return new NextResponse(null, { status: 204 });
