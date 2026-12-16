@@ -1,5 +1,6 @@
 import React from "react";
 import type { Payload } from "payload";
+import { SiteGrowthBoard } from "./SiteGrowthBoard";
 
 type Props = {
   payload: Payload;
@@ -45,6 +46,9 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
     publishedWorksRes,
     draftWorksRes,
     pushSubsRes,
+    totalInquiriesRes,
+    recentNewsDocsRes,
+    recentWorksDocsRes,
   ] = await Promise.all([
     payload.count({
       collection: "analytics-events",
@@ -116,6 +120,26 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
     }),
     payload.count({
       collection: "push-subscriptions",
+      overrideAccess: true,
+    }),
+    payload.count({
+      collection: "inquiries",
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: "news",
+      where: { _status: { equals: "published" } },
+      sort: "-updatedAt",
+      limit: 200,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: "works",
+      where: { _status: { equals: "published" } },
+      sort: "-updatedAt",
+      limit: 200,
+      depth: 0,
       overrideAccess: true,
     }),
   ]);
@@ -199,6 +223,50 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
   const totalPublished = publishedNewsRes.totalDocs + publishedWorksRes.totalDocs;
   const totalDrafts = draftNewsRes.totalDocs + draftWorksRes.totalDocs;
 
+  // サイト育成ボード用：今月の更新回数・最終更新経過日数・今期（30日以上空く前）の連続育成記事数
+  const now = new Date();
+  const currentMonthPrefix = toJSTDateKey(now).slice(0, 7); // YYYY-MM
+  let monthlyUpdates = 0;
+  const docTimestamps: number[] = [];
+
+  const allPublishedDocs = [
+    ...recentNewsDocsRes.docs,
+    ...recentWorksDocsRes.docs,
+  ];
+  for (const doc of allPublishedDocs) {
+    const rawDate = doc.publishedAt || doc.updatedAt || doc.createdAt;
+    if (!rawDate) continue;
+    const d = new Date(rawDate);
+    if (Number.isNaN(d.getTime())) continue;
+    docTimestamps.push(d.getTime());
+    if (toJSTDateKey(d).startsWith(currentMonthPrefix)) {
+      monthlyUpdates++;
+    }
+  }
+
+  docTimestamps.sort((a, b) => b - a); // 新しい順
+  const latestUpdateMs = docTimestamps[0] || 0;
+  const daysSinceLastUpdate =
+    latestUpdateMs > 0
+      ? Math.max(
+          0,
+          Math.floor((now.getTime() - latestUpdateMs) / (24 * 60 * 60 * 1000))
+        )
+      : null;
+
+  // 30日以上空いたタイミングがあればそこから先（今期）の記事だけを育成ポイント対象にする
+  const WITHER_MS = 30 * 24 * 60 * 60 * 1000;
+  let activeCycleCount = 0;
+  if (docTimestamps.length > 0 && now.getTime() - docTimestamps[0] < WITHER_MS) {
+    activeCycleCount = 1;
+    for (let i = 1; i < docTimestamps.length; i++) {
+      if (docTimestamps[i - 1] - docTimestamps[i] >= WITHER_MS) {
+        break;
+      }
+      activeCycleCount++;
+    }
+  }
+
   return (
     <section className="nsp-dash" aria-label="サイト分析ダッシュボード">
       <div className="nsp-dash__header">
@@ -221,6 +289,17 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
           </a>
         </div>
       </div>
+
+      {/* サイト育成ボード（レベル・成長イラスト・今月の目標・バッジ・シェア） */}
+      <SiteGrowthBoard
+        publishedCount={totalPublished}
+        activeCycleCount={activeCycleCount}
+        totalPv={totalPvRes.totalDocs}
+        totalShares={totalShares}
+        totalInquiries={totalInquiriesRes.totalDocs}
+        monthlyUpdates={monthlyUpdates}
+        daysSinceLastUpdate={daysSinceLastUpdate}
+      />
 
       {/* KPI カード 4 枚 */}
       <div className="nsp-dash__kpis">

@@ -9,6 +9,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           "/ns-console-4383",
           "/api/",
+          "/cron/",
           "/track",
           "/mypage",
           "/login",

@@ -85,3 +85,62 @@ export async function sendPushNotificationToAll(
     payload.logger.warn({ err }, "プッシュ通知の一括送信に失敗しました");
   }
 }
+
+export async function sendPushNotificationToEmail(
+  payload: Payload,
+  email: string,
+  message: PushMessagePayload
+) {
+  if (!ensureVapidConfigured() || !email) {
+    return;
+  }
+
+  try {
+    const { docs: subscriptions } = await payload.find({
+      collection: "push-subscriptions",
+      where: {
+        userEmail: { equals: email.trim().toLowerCase() },
+      },
+      limit: 50,
+      overrideAccess: true,
+    });
+
+    if (subscriptions.length === 0) return;
+
+    const jsonPayload = JSON.stringify(message);
+
+    await Promise.allSettled(
+      subscriptions.map(async (sub) => {
+        try {
+          await webpush.sendNotification(
+            {
+              endpoint: sub.endpoint,
+              keys: {
+                p256dh: sub.p256dh,
+                auth: sub.auth,
+              },
+            },
+            jsonPayload
+          );
+        } catch (err: unknown) {
+          const statusCode =
+            typeof err === "object" && err !== null && "statusCode" in err
+              ? Number((err as { statusCode?: number }).statusCode)
+              : undefined;
+
+          if (statusCode === 404 || statusCode === 410) {
+            await payload
+              .delete({
+                collection: "push-subscriptions",
+                id: sub.id,
+                overrideAccess: true,
+              })
+              .catch(() => {});
+          }
+        }
+      })
+    );
+  } catch (err) {
+    payload.logger.warn({ err }, "管理者向けプッシュ通知の送信に失敗しました");
+  }
+}
