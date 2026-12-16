@@ -59,6 +59,71 @@ const newsRichTextConverters: JSXConvertersFunction = ({
   },
 });
 
+type OgImage = {
+  url: string;
+  width: number;
+  height: number;
+  alt: string;
+};
+
+function extractFirstImageFromLexical(
+  node: unknown,
+  fallbackAlt: string
+): OgImage | null {
+  if (!node || typeof node !== "object") return null;
+  const record = node as Record<string, unknown>;
+
+  if (record.type === "upload" && record.value && typeof record.value === "object") {
+    const media = record.value as Record<string, unknown>;
+    const isImage =
+      typeof media.mimeType === "string" && media.mimeType.startsWith("image/");
+
+    if (isImage) {
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+      const bucket = process.env.S3_BUCKET;
+      const filename = typeof media.filename === "string" ? media.filename : "";
+      const directUrl =
+        supabaseUrl && bucket && filename
+          ? `${supabaseUrl}/storage/v1/object/public/${bucket}/${encodeURIComponent(filename)}`
+          : typeof media.url === "string"
+            ? media.url
+            : "";
+
+      if (directUrl) {
+        return {
+          url: directUrl,
+          width:
+            typeof media.width === "number" && media.width > 0
+              ? media.width
+              : 1200,
+          height:
+            typeof media.height === "number" && media.height > 0
+              ? media.height
+              : 630,
+          alt:
+            typeof media.alt === "string" && media.alt.trim()
+              ? media.alt
+              : fallbackAlt,
+        };
+      }
+    }
+  }
+
+  if (record.root && typeof record.root === "object") {
+    const found = extractFirstImageFromLexical(record.root, fallbackAlt);
+    if (found) return found;
+  }
+
+  if (Array.isArray(record.children)) {
+    for (const child of record.children) {
+      const found = extractFirstImageFromLexical(child, fallbackAlt);
+      if (found) return found;
+    }
+  }
+
+  return null;
+}
+
 type Props = {
   params: Promise<{ id: string }>;
 };
@@ -80,6 +145,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
     const pageTitle = `${news.title} | NSproduce`;
     const pageDesc = `${news.title} - NSproduceからのお知らせ・最新情報です。`;
+    const defaultOgImage: OgImage = {
+      url: "/images/ogp.jpg",
+      width: 1376,
+      height: 768,
+      alt: news.title,
+    };
+    const ogImage = !news.membersOnly
+      ? (extractFirstImageFromLexical(news.content, news.title) ?? defaultOgImage)
+      : defaultOgImage;
 
     return {
       title: `${news.title} | NEWS`,
@@ -91,20 +165,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         siteName: "NSproduce｜フリーランスのWEB制作・CMS構築",
         locale: "ja_JP",
         type: "article",
-        images: [
-          {
-            url: "/images/ogp.jpg",
-            width: 1376,
-            height: 768,
-            alt: news.title,
-          },
-        ],
+        images: [ogImage],
       },
       twitter: {
         card: "summary_large_image",
         title: pageTitle,
         description: pageDesc,
-        images: ["/images/ogp.jpg"],
+        images: [ogImage.url],
       },
     };
   } catch {
