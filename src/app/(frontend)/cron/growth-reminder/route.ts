@@ -3,7 +3,7 @@ import { Resend } from "resend";
 import { getPayloadClient } from "@/libs/client";
 import { sendPushNotificationToEmail } from "@/libs/webpush";
 
-const ADMIN_URL = "https://nsproduce.com/ns-console-4383";
+const ADMIN_URL = "https://www.nsproduce.com/ns-console-4383";
 
 const REMINDER_MESSAGES: Record<
   number,
@@ -109,7 +109,7 @@ ${ADMIN_URL}
 
 --------------------------------------------------
 ※このメールは NSproduce ホームページ育成リマインダーより自動送信されています。
-https://nsproduce.com/
+https://www.nsproduce.com/
 `,
         })
       );

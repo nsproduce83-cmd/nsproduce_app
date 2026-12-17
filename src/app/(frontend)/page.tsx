@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import MvVisualTiles from "@/components/MvVisualTiles";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 import { formatDateJST } from "@/libs/date";
 import {
   getWorksList,

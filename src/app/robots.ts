@@ -19,7 +19,7 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: "https://nsproduce.com/sitemap.xml",
-    host: "https://nsproduce.com",
+    sitemap: "https://www.nsproduce.com/sitemap.xml",
+    host: "https://www.nsproduce.com",
   };
 }

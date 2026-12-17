@@ -5,11 +5,14 @@ export const metadata: Metadata = {
   title: "ESTIMATE｜お見積りシミュレーター",
   description:
     "Webサイト制作・リニューアル・LP制作・CMS導入の概算費用を、いくつかの質問に答えるだけで簡単にシミュレーションできます。",
+  alternates: {
+    canonical: "/estimate",
+  },
   openGraph: {
     title: "お見積りシミュレーター | NSproduce",
     description:
       "いくつかの質問に答えるだけで、おすすめ構成と概算お見積りをご提案します。そのまま無料相談へ進めます。",
-    url: "https://nsproduce.com/estimate",
+    url: "https://www.nsproduce.com/estimate",
     siteName: "NSproduce｜フリーランスのWEB制作・CMS構築",
     locale: "ja_JP",
     type: "website",

@@ -30,7 +30,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
 
-  metadataBase: new URL("https://nsproduce.com"),
+  metadataBase: new URL("https://www.nsproduce.com"),
 
   appleWebApp: {
     capable: true,
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
    openGraph: {
     title: "NSproduce｜フリーランスのWEB制作・CMS構築",
     description: "WEB制作・CMS構築ならお任せください。お見積もり、お問い合わせも受付中です。",
-    url: "https://nsproduce.com",
+    url: "https://www.nsproduce.com",
     siteName: "NSproduce｜フリーランスのWEB制作・CMS構築",
     locale: "ja_JP",
     type: "website",

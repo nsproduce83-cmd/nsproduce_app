@@ -22,7 +22,7 @@ export const SiteGrowthShare: React.FC<Props> = ({
   const [copied, setCopied] = useState(false);
 
   const shareText = `🌱 ホームページが「Lv.${level} ${stageName}」に育ちました！\n公開記事 ${publishedCount}本｜今月の更新 ${monthlyUpdates}回｜達成バッジ ${achievedBadges}/${totalBadges}\n#ホームページ育成 #NSproduce`;
-  const shareUrl = "https://nsproduce.com";
+  const shareUrl = "https://www.nsproduce.com";
   const xHref = `https://x.com/intent/tweet?text=${encodeURIComponent(
     shareText
   )}&url=${encodeURIComponent(shareUrl)}`;

@@ -158,10 +158,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: `${news.title} | NEWS`,
       description: pageDesc,
+      alternates: {
+        canonical: `/news/${news.id}`,
+      },
       openGraph: {
         title: pageTitle,
         description: pageDesc,
-        url: `https://nsproduce.com/news/${news.id}`,
+        url: `https://www.nsproduce.com/news/${news.id}`,
         siteName: "NSproduce｜フリーランスのWEB制作・CMS構築",
         locale: "ja_JP",
         type: "article",
@@ -302,7 +305,7 @@ export default async function NewsDetailPage({ params }: Props) {
 
           {!news.membersOnly && (
             <ShareButtons
-              url={`https://nsproduce.com/news/${news.id}`}
+              url={`https://www.nsproduce.com/news/${news.id}`}
               title={`${news.title} | NSproduce`}
               articleId={news.id}
               articleTitle={news.title}

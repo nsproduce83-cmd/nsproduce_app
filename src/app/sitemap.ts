@@ -3,7 +3,7 @@ import { getNewsList } from "@/libs/client";
 
 export const revalidate = 300;
 
-const SITE_URL = "https://nsproduce.com";
+const SITE_URL = "https://www.nsproduce.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [

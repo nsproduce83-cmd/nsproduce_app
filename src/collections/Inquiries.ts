@@ -7,10 +7,10 @@ const REPLY_FOOTER = `
 ※このメールは送信専用アドレスから配信されているため、
 　このメールに直接返信することはできません。
 お手数ですが、再度お問い合わせされる際は下記のお問い合わせフォームからお願いいたします。
-https://nsproduce.com/contact
+https://www.nsproduce.com/contact
 
 NSproduce【フリーランスのWEB制作｜CMS構築】
-https://nsproduce.com/
+https://www.nsproduce.com/
 `;
 
 export const Inquiries: CollectionConfig = {
