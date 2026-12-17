@@ -131,6 +131,9 @@ export default function AboutPage() {
             お気軽にご相談ください。
           </p>
           <div className="p-cta__btn">
+            <Link href="/estimate" className="c-btn c-btn--outline">
+              お見積りシミュレーター
+            </Link>
             <Link href="/contact" className="c-btn c-btn--primary">
               お問い合わせはこちら
             </Link>

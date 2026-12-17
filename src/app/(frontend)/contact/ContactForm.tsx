@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { sendContactEmail, type ContactFormState } from "./actions";
+import { ESTIMATE_STORAGE_KEY } from "../estimate/EstimateSimulator";
+import { sendTrackEvent } from "@/utils/trackEvent";
 
 const INITIAL_STATE: ContactFormState = {
   success: false,
@@ -21,6 +23,78 @@ export default function ContactForm() {
     sendContactEmail,
     INITIAL_STATE
   );
+  const [inquiryType, setInquiryType] = useState("");
+  const [message, setMessage] = useState("");
+  const [estimateBanner, setEstimateBanner] = useState<{
+    planName: string;
+    totalPrice: number;
+  } | null>(null);
+  const hasTrackedSubmitRef = useRef(false);
+
+  // シミュレーターからの遷移時に内容を自動反映
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("from") !== "estimate") return;
+
+      const raw = sessionStorage.getItem(ESTIMATE_STORAGE_KEY);
+      if (!raw) return;
+
+      const parsed = JSON.parse(raw) as {
+        inquiryType?: string;
+        message?: string;
+        planName?: string;
+        totalPrice?: number;
+      };
+
+      if (parsed.inquiryType && INQUIRY_TYPES.includes(parsed.inquiryType)) {
+        setInquiryType(parsed.inquiryType);
+      }
+      if (parsed.message) {
+        setMessage(parsed.message);
+      }
+      if (parsed.planName && typeof parsed.totalPrice === "number") {
+        setEstimateBanner({
+          planName: parsed.planName,
+          totalPrice: parsed.totalPrice,
+        });
+      }
+    } catch {
+      // sessionStorage 読み込み失敗時は通常フォームのまま
+    }
+  }, []);
+
+  // 送信成功時に下書きをクリア＆シミュレーター経由の送信完了を計測
+  useEffect(() => {
+    if (state.success) {
+      if (estimateBanner && !hasTrackedSubmitRef.current) {
+        hasTrackedSubmitRef.current = true;
+        sendTrackEvent({
+          eventType: "estimate_submit",
+          path: "/contact",
+          articleType: "page",
+          articleId: String(estimateBanner.totalPrice),
+          articleTitle: estimateBanner.planName,
+        });
+      }
+      try {
+        sessionStorage.removeItem(ESTIMATE_STORAGE_KEY);
+      } catch {
+        // noop
+      }
+    }
+  }, [state.success, estimateBanner]);
+
+  const handleClearEstimate = () => {
+    setInquiryType("");
+    setMessage("");
+    setEstimateBanner(null);
+    try {
+      sessionStorage.removeItem(ESTIMATE_STORAGE_KEY);
+    } catch {
+      // noop
+    }
+  };
 
   if (state.success) {
     return (
@@ -56,6 +130,28 @@ export default function ContactForm() {
 
   return (
     <form action={formAction} className="p-contact__form" noValidate>
+      {estimateBanner && (
+        <div className="p-contact__estimate-banner" role="status">
+          <div className="p-contact__estimate-banner-body">
+            <span className="p-contact__estimate-banner-tag">
+              シミュレーター連携済み
+            </span>
+            <p className="p-contact__estimate-banner-text">
+              <strong>{estimateBanner.planName}</strong>（税抜目安{" "}
+              {estimateBanner.totalPrice.toLocaleString("ja-JP")}
+              円〜）の内容を下のお問い合わせ欄に自動入力しました。ご要望に合わせて自由に加筆・修正いただけます。
+            </p>
+          </div>
+          <button
+            type="button"
+            className="p-contact__estimate-banner-clear"
+            onClick={handleClearEstimate}
+          >
+            リセット
+          </button>
+        </div>
+      )}
+
       {state.message && !state.success && (
         <p className="p-contact__alert" role="alert">
           {state.message}
@@ -121,7 +217,8 @@ export default function ContactForm() {
           <select
             id="inquiryType"
             name="inquiryType"
-            defaultValue=""
+            value={inquiryType}
+            onChange={(e) => setInquiryType(e.target.value)}
             className="p-contact__select"
             required
           >
@@ -148,7 +245,9 @@ export default function ContactForm() {
         <textarea
           id="message"
           name="message"
-          rows={6}
+          rows={estimateBanner ? 12 : 6}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
           placeholder="ご検討中のサイトの目的、ご希望の公開時期、ご予算感などがあればご記入ください。"
           className="p-contact__textarea"
           required

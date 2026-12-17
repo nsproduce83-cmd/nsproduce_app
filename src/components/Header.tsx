@@ -7,10 +7,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 
 const NAV_ITEMS = [
-  { href: "/about", label: "About" },
-  { href: "/works", label: "Works" },
-  { href: "/news", label: "News" },
-  { href: "/contact", label: "Contact" },
+  { href: "/about", label: "About", ja: "私たちについて" },
+  { href: "/works", label: "Works", ja: "制作実績" },
+  { href: "/news", label: "News", ja: "お知らせ" },
+  { href: "/estimate", label: "Estimate", ja: "お見積り" },
+  { href: "/contact", label: "Contact", ja: "お問い合わせ" },
 ];
 
 export default function Header() {
@@ -131,8 +132,14 @@ export default function Header() {
                     href={item.href}
                     className={`l-header__link ${isActive ? "is-active" : ""}`}
                     aria-current={isActive ? "page" : undefined}
+                    aria-label={`${item.label}（${item.ja}）`}
                   >
-                    {item.label}
+                    <span className="l-header__link-en" aria-hidden="true">
+                      {item.label}
+                    </span>
+                    <span className="l-header__link-ja" aria-hidden="true">
+                      {item.ja}
+                    </span>
                   </Link>
                 </li>
               );
@@ -155,16 +162,34 @@ export default function Header() {
                   className={`l-header__auth-btn is-mypage ${
                     pathname.startsWith("/mypage") ? "is-active" : ""
                   }`}
+                  aria-label="MYPAGE（マイページ）"
                 >
-                  MYPAGE
+                  <span className="l-header__auth-en" aria-hidden="true">
+                    MYPAGE
+                  </span>
+                  <span className="l-header__auth-ja" aria-hidden="true">
+                    マイページ
+                  </span>
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
                   disabled={isLoggingOut}
                   className="l-header__auth-btn is-logout"
+                  aria-label="LOGOUT（ログアウト）"
                 >
-                  {isLoggingOut ? "..." : "LOGOUT"}
+                  {isLoggingOut ? (
+                    "..."
+                  ) : (
+                    <>
+                      <span className="l-header__auth-en" aria-hidden="true">
+                        LOGOUT
+                      </span>
+                      <span className="l-header__auth-ja" aria-hidden="true">
+                        ログアウト
+                      </span>
+                    </>
+                  )}
                 </button>
               </>
             ) : (
@@ -173,8 +198,14 @@ export default function Header() {
                 className={`l-header__auth-btn is-login ${
                   pathname === "/login" ? "is-active" : ""
                 }`}
+                aria-label="LOGIN（ログイン）"
               >
-                LOGIN
+                <span className="l-header__auth-en" aria-hidden="true">
+                  LOGIN
+                </span>
+                <span className="l-header__auth-ja" aria-hidden="true">
+                  ログイン
+                </span>
               </Link>
             )}
           </div>

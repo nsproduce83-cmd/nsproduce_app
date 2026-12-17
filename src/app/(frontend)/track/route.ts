@@ -7,6 +7,11 @@ const ALLOWED_EVENTS = new Set([
   "share_fb",
   "share_line",
   "share_copy",
+  "estimate_start",
+  "estimate_complete",
+  "estimate_contact",
+  "estimate_copy",
+  "estimate_submit",
 ] as const);
 
 type AllowedEvent =
@@ -14,7 +19,12 @@ type AllowedEvent =
   | "share_x"
   | "share_fb"
   | "share_line"
-  | "share_copy";
+  | "share_copy"
+  | "estimate_start"
+  | "estimate_complete"
+  | "estimate_contact"
+  | "estimate_copy"
+  | "estimate_submit";
 
 const BOT_UA_PATTERN =
   /bot|crawl|spider|slurp|lighthouse|pagespeed|headless|preview|facebookexternalhit|twitterbot|line-poker/i;

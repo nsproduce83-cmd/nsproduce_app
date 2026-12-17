@@ -276,7 +276,17 @@ export interface PushSubscription {
  */
 export interface AnalyticsEvent {
   id: number;
-  eventType: 'pageview' | 'share_x' | 'share_fb' | 'share_line' | 'share_copy';
+  eventType:
+    | 'pageview'
+    | 'share_x'
+    | 'share_fb'
+    | 'share_line'
+    | 'share_copy'
+    | 'estimate_start'
+    | 'estimate_complete'
+    | 'estimate_contact'
+    | 'estimate_copy'
+    | 'estimate_submit';
   path: string;
   articleType?: ('news' | 'works' | 'page') | null;
   articleId?: string | null;

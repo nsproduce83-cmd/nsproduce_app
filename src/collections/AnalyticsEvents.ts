@@ -38,6 +38,11 @@ export const AnalyticsEvents: CollectionConfig = {
         { label: "Facebook シェア", value: "share_fb" },
         { label: "LINE シェア", value: "share_line" },
         { label: "URL コピー", value: "share_copy" },
+        { label: "見積り：診断開始", value: "estimate_start" },
+        { label: "見積り：結果完了", value: "estimate_complete" },
+        { label: "見積り：お問い合わせへ遷移", value: "estimate_contact" },
+        { label: "見積り：結果コピー", value: "estimate_copy" },
+        { label: "見積り：お問い合わせ送信完了", value: "estimate_submit" },
       ],
     },
     {

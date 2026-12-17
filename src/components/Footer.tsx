@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 
 const MAIN_NAV = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/works", label: "Works" },
-  { href: "/news", label: "News" },
-  { href: "/contact", label: "Contact" },
+  { href: "/", label: "Home", ja: "ホーム" },
+  { href: "/about", label: "About", ja: "私たちについて" },
+  { href: "/works", label: "Works", ja: "制作実績" },
+  { href: "/news", label: "News", ja: "お知らせ" },
+  { href: "/estimate", label: "Estimate", ja: "お見積り" },
+  { href: "/contact", label: "Contact", ja: "お問い合わせ" },
 ];
 
 export default function Footer() {
@@ -37,9 +38,9 @@ export default function Footer() {
 
   const subNav = [
     isLoggedIn
-      ? { href: "/mypage", label: "Mypage" }
-      : { href: "/login", label: "Member Login" },
-    { href: "/privacy", label: "Privacy Policy" },
+      ? { href: "/mypage", label: "Mypage", ja: "マイページ" }
+      : { href: "/login", label: "Member Login", ja: "会員ログイン" },
+    { href: "/privacy", label: "Privacy Policy", ja: "プライバシーポリシー" },
   ];
 
   // アクティブ判定（トップページ "/" と下層ページの両方に対応）
@@ -77,14 +78,25 @@ export default function Footer() {
                 {MAIN_NAV.map((item) => {
                   const isActive = checkActive(item.href);
                   return (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        className={`l-footer__link ${isActive ? "is-active" : ""}`}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
+                    <Fragment key={item.href}>
+                      {item.href === "/estimate" && (
+                        <li className="l-footer__break" aria-hidden="true" />
+                      )}
+                      <li>
+                        <Link
+                          href={item.href}
+                          className={`l-footer__link ${isActive ? "is-active" : ""}`}
+                          aria-label={`${item.label}（${item.ja}）`}
+                        >
+                          <span className="l-footer__link-en" aria-hidden="true">
+                            {item.label}
+                          </span>
+                          <span className="l-footer__link-ja" aria-hidden="true">
+                            {item.ja}
+                          </span>
+                        </Link>
+                      </li>
+                    </Fragment>
                   );
                 })}
               </ul>
@@ -99,8 +111,14 @@ export default function Footer() {
                       <Link
                         href={item.href}
                         className={`l-footer__link ${isActive ? "is-active" : ""}`}
+                        aria-label={`${item.label}（${item.ja}）`}
                       >
-                        {item.label}
+                        <span className="l-footer__link-en" aria-hidden="true">
+                          {item.label}
+                        </span>
+                        <span className="l-footer__link-ja" aria-hidden="true">
+                          {item.ja}
+                        </span>
                       </Link>
                     </li>
                   );

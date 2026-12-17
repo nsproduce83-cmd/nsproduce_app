@@ -49,6 +49,8 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
     totalInquiriesRes,
     recentNewsDocsRes,
     recentWorksDocsRes,
+    estimatePvRes,
+    estimateEventsRes,
   ] = await Promise.all([
     payload.count({
       collection: "analytics-events",
@@ -142,6 +144,33 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
       depth: 0,
       overrideAccess: true,
     }),
+    payload.count({
+      collection: "analytics-events",
+      where: {
+        and: [
+          { eventType: { equals: "pageview" } },
+          { path: { equals: "/estimate" } },
+        ],
+      },
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: "analytics-events",
+      where: {
+        eventType: {
+          in: [
+            "estimate_start",
+            "estimate_complete",
+            "estimate_contact",
+            "estimate_copy",
+            "estimate_submit",
+          ],
+        },
+      },
+      limit: 5000,
+      depth: 0,
+      overrideAccess: true,
+    }),
   ]);
 
   // 直近 7 日間の日別 PV 集計
@@ -222,6 +251,138 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
   const unreadCount = unreadInquiriesRes.totalDocs;
   const totalPublished = publishedNewsRes.totalDocs + publishedWorksRes.totalDocs;
   const totalDrafts = draftNewsRes.totalDocs + draftWorksRes.totalDocs;
+
+  // お見積りシミュレーター集計
+  const estimateViews = estimatePvRes.totalDocs;
+  let estimateStarts = 0;
+  let estimateCompletes = 0;
+  let estimateContacts = 0;
+  let estimateCopies = 0;
+  let estimateSubmits = 0;
+  let last7DaysEstimateCompletes = 0;
+  let estimatePriceSum = 0;
+  let estimatePriceCount = 0;
+
+  const planStatMap = new Map<
+    string,
+    { planName: string; completes: number; contacts: number; submits: number }
+  >();
+
+  const ensurePlanStat = (planName: string) => {
+    let entry = planStatMap.get(planName);
+    if (!entry) {
+      entry = { planName, completes: 0, contacts: 0, submits: 0 };
+      planStatMap.set(planName, entry);
+    }
+    return entry;
+  };
+
+  for (const ev of estimateEventsRes.docs) {
+    const planName = ev.articleTitle?.trim() || "プラン未設定";
+    if (ev.eventType === "estimate_start") {
+      estimateStarts++;
+    } else if (ev.eventType === "estimate_complete") {
+      estimateCompletes++;
+      if (ev.createdAt >= sevenDaysAgoISO) {
+        last7DaysEstimateCompletes++;
+      }
+      const price = Number(ev.articleId);
+      if (Number.isFinite(price) && price > 0) {
+        estimatePriceSum += price;
+        estimatePriceCount++;
+      }
+      ensurePlanStat(planName).completes++;
+    } else if (ev.eventType === "estimate_contact") {
+      estimateContacts++;
+      ensurePlanStat(planName).contacts++;
+    } else if (ev.eventType === "estimate_copy") {
+      estimateCopies++;
+    } else if (ev.eventType === "estimate_submit") {
+      estimateSubmits++;
+      ensurePlanStat(planName).submits++;
+    }
+  }
+
+  const estimateCompleteRate =
+    estimateStarts > 0
+      ? Math.round((estimateCompletes / estimateStarts) * 100)
+      : null;
+  const estimateContactRate =
+    estimateCompletes > 0
+      ? Math.round((estimateContacts / estimateCompletes) * 100)
+      : null;
+  const estimateSubmitRate =
+    estimateCompletes > 0
+      ? Math.round((estimateSubmits / estimateCompletes) * 100)
+      : null;
+  const avgEstimatePrice =
+    estimatePriceCount > 0
+      ? Math.round(estimatePriceSum / estimatePriceCount)
+      : null;
+
+  const estimateFunnelMax = Math.max(
+    1,
+    estimateViews,
+    estimateStarts,
+    estimateCompletes,
+    estimateContacts,
+    estimateSubmits
+  );
+
+  const estimateFunnel = [
+    {
+      key: "views",
+      label: "ページ閲覧",
+      count: estimateViews,
+      rateLabel: null as string | null,
+      tone: "is-views",
+    },
+    {
+      key: "starts",
+      label: "診断スタート",
+      count: estimateStarts,
+      rateLabel:
+        estimateViews > 0
+          ? `閲覧の ${Math.round((estimateStarts / estimateViews) * 100)}%`
+          : null,
+      tone: "is-starts",
+    },
+    {
+      key: "completes",
+      label: "最後まで完了",
+      count: estimateCompletes,
+      rateLabel:
+        estimateCompleteRate !== null
+          ? `完了率 ${estimateCompleteRate}%`
+          : null,
+      tone: "is-completes",
+    },
+    {
+      key: "contacts",
+      label: "お問い合わせへ遷移",
+      count: estimateContacts,
+      rateLabel:
+        estimateContactRate !== null
+          ? `完了の ${estimateContactRate}%`
+          : null,
+      tone: "is-contacts",
+    },
+    {
+      key: "submits",
+      label: "お問い合わせ送信完了",
+      count: estimateSubmits,
+      rateLabel:
+        estimateSubmitRate !== null
+          ? `完了の ${estimateSubmitRate}%`
+          : null,
+      tone: "is-submits",
+    },
+  ];
+
+  const topEstimatePlans = Array.from(planStatMap.values())
+    .sort((a, b) => b.completes - a.completes || b.contacts - a.contacts)
+    .slice(0, 5);
+  const maxPlanCompletes = Math.max(1, topEstimatePlans[0]?.completes || 1);
 
   // サイト育成ボード用：今月の更新回数・最終更新経過日数・今期（30日以上空く前）の連続育成記事数
   const now = new Date();
@@ -479,6 +640,140 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
               </ul>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* お見積りシミュレーター分析パネル */}
+      <div className="nsp-dash__panel nsp-dash__panel--estimate">
+        <div className="nsp-dash__panel-head">
+          <div>
+            <h3 className="nsp-dash__panel-title">
+              お見積りシミュレーター分析
+            </h3>
+            <span className="nsp-dash__panel-meta">
+              診断完了〜お問い合わせ遷移ファネル（累計 ／ 直近7日間の完了{" "}
+              <strong>{last7DaysEstimateCompletes}</strong>件）
+            </span>
+          </div>
+          <div className="nsp-dash__est-chips">
+            <span className="nsp-dash__est-chip">
+              完了率{" "}
+              <strong>
+                {estimateCompleteRate !== null ? `${estimateCompleteRate}%` : "—"}
+              </strong>
+            </span>
+            <span className="nsp-dash__est-chip is-accent">
+              問合せ遷移率{" "}
+              <strong>
+                {estimateContactRate !== null ? `${estimateContactRate}%` : "—"}
+              </strong>
+            </span>
+            <span className="nsp-dash__est-chip">
+              平均概算{" "}
+              <strong>
+                {avgEstimatePrice !== null
+                  ? `${Math.round(avgEstimatePrice / 10000).toLocaleString()}万円`
+                  : "—"}
+              </strong>
+            </span>
+            <span className="nsp-dash__est-chip">
+              結果コピー <strong>{estimateCopies}</strong>件
+            </span>
+          </div>
+        </div>
+
+        <div className="nsp-dash__est-grid">
+          {/* 左：ファネル横棒グラフ */}
+          <div className="nsp-dash__est-col">
+            <h4 className="nsp-dash__sub-title">ステップ別ファネル</h4>
+            <ol className="nsp-dash__funnel">
+              {estimateFunnel.map((stage, idx) => {
+                const widthPct =
+                  stage.count > 0
+                    ? Math.max(
+                        6,
+                        Math.round((stage.count / estimateFunnelMax) * 100)
+                      )
+                    : 0;
+                return (
+                  <li key={stage.key} className="nsp-dash__funnel-item">
+                    <div className="nsp-dash__funnel-head">
+                      <span className="nsp-dash__funnel-step">
+                        <span className="nsp-dash__funnel-num">{idx + 1}</span>
+                        {stage.label}
+                      </span>
+                      <span className="nsp-dash__funnel-nums">
+                        {stage.rateLabel && (
+                          <span className="nsp-dash__funnel-rate">
+                            {stage.rateLabel}
+                          </span>
+                        )}
+                        <strong>{stage.count.toLocaleString()}</strong>
+                        <span className="nsp-dash__funnel-unit">件</span>
+                      </span>
+                    </div>
+                    <div className="nsp-dash__funnel-track">
+                      <div
+                        className={`nsp-dash__funnel-bar ${stage.tone}`}
+                        style={{ width: `${widthPct}%` }}
+                      />
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+
+          {/* 右：プラン別内訳 */}
+          <div className="nsp-dash__est-col">
+            <h4 className="nsp-dash__sub-title">
+              人気プラン別内訳（完了数 / 問合せ遷移）
+            </h4>
+            {topEstimatePlans.length > 0 ? (
+              <ul className="nsp-dash__plan-list">
+                {topEstimatePlans.map((plan) => {
+                  const widthPct = Math.max(
+                    8,
+                    Math.round((plan.completes / maxPlanCompletes) * 100)
+                  );
+                  return (
+                    <li key={plan.planName} className="nsp-dash__plan-item">
+                      <div className="nsp-dash__plan-head">
+                        <span className="nsp-dash__plan-name">
+                          {plan.planName}
+                        </span>
+                        <span className="nsp-dash__plan-stats">
+                          <strong>{plan.completes}</strong>完了
+                          <span>／</span>
+                          <strong className="is-contact">{plan.contacts}</strong>
+                          遷移
+                          {plan.submits > 0 && (
+                            <>
+                              <span>／</span>
+                              <strong className="is-submit">
+                                {plan.submits}
+                              </strong>
+                              送信
+                            </>
+                          )}
+                        </span>
+                      </div>
+                      <div className="nsp-dash__rank-bar-wrap">
+                        <div
+                          className="nsp-dash__rank-bar"
+                          style={{ width: `${widthPct}%` }}
+                        />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="nsp-dash__empty">
+                まだお見積りシミュレーターの完了データがありません。本番環境でユーザーがシミュレーションを完了すると、プラン別の内訳やお問い合わせ遷移率が自動で集計されます。
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </section>

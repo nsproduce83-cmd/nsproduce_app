@@ -131,6 +131,20 @@ export default buildConfig({
           `ALTER TABLE public."${escaped}" ENABLE ROW LEVEL SECURITY`
         );
       }
+
+      // お見積りシミュレーター用イベント種別を本番DBのenumにも自動補完
+      const estimateEnumValues = [
+        "estimate_start",
+        "estimate_complete",
+        "estimate_contact",
+        "estimate_copy",
+        "estimate_submit",
+      ];
+      for (const val of estimateEnumValues) {
+        await pool.query(
+          `ALTER TYPE public.enum_analytics_events_event_type ADD VALUE IF NOT EXISTS '${val}'`
+        );
+      }
     } catch (err) {
       payload.logger.warn(
         { err },
