@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -15,6 +16,7 @@ const HIDDEN_PREFIXES = [
 
 export default function FloatingEstimateLink() {
   const pathname = usePathname();
+  const ctaRef = useRef<HTMLDivElement>(null);
 
   const shouldHide =
     !pathname ||
@@ -22,11 +24,63 @@ export default function FloatingEstimateLink() {
       (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
     );
 
+  // フッター直前で追従を止め、フッターメニューと重ならないようにする
+  useEffect(() => {
+    if (shouldHide) return;
+
+    let rafId = 0;
+
+    const updatePosition = () => {
+      rafId = 0;
+      const el = ctaRef.current;
+      if (!el) return;
+
+      const footer = document.querySelector<HTMLElement>(".l-footer");
+      if (!footer) {
+        el.style.setProperty("--floating-lift", "0px");
+        return;
+      }
+
+      const footerTop = footer.getBoundingClientRect().top;
+      const footerVisibleHeight = Math.max(0, window.innerHeight - footerTop);
+      const isMobile = window.innerWidth <= 768;
+      const baseBottom = isMobile ? 14 : 72;
+      // フッター上部余白に少しだけ（PC: 36px / スマホ: 16px）かぶる位置で止める
+      const footerGap = isMobile ? -16 : -36;
+
+      const lift = Math.max(0, footerVisibleHeight + footerGap - baseBottom);
+      el.style.setProperty("--floating-lift", `${lift}px`);
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updatePosition);
+    };
+
+    updatePosition();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(scheduleUpdate);
+      resizeObserver.observe(document.body);
+    }
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      resizeObserver?.disconnect();
+    };
+  }, [pathname, shouldHide]);
+
   if (shouldHide) return null;
 
   return (
     <div
       key={pathname}
+      ref={ctaRef}
       className="c-floating-cta"
       aria-label="お見積り・お問い合わせリンク"
     >

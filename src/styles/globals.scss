@@ -4719,6 +4719,8 @@ main {
   align-items: center;
   gap: 24px;
   pointer-events: none;
+  transform: translate3d(0, calc(var(--floating-lift, 0px) * -1), 0);
+  will-change: transform;
 
   @include mq-sm {
     left: 12px;
