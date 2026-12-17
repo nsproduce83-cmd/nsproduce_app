@@ -813,8 +813,8 @@ main {
   .p-mv {
     position: relative;
     width: 100%;
-    height: 65vh;
-    min-height: fluid(400, 800);
+    height: auto;
+    min-height: max(65vh, fluid(580, 820));
     overflow: hidden;
     color: $text-color;
     display:flex;
@@ -897,7 +897,7 @@ main {
       width: 100%;
       max-width: 1280px;
       margin: 0 auto;
-      //padding: 100px 24px 60px;
+      padding: fluid(40, 64) fluid(20, 40);
       display: flex;
       justify-content: space-between;
       align-items: center;
