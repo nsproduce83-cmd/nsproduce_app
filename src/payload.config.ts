@@ -66,6 +66,9 @@ export default buildConfig({
       actions: [
         "./components/payload/AdminHeaderActions.tsx#AdminHeaderActions",
       ],
+      beforeNavLinks: [
+        "./components/payload/AdminNavDashboardLink.tsx#AdminNavDashboardLink",
+      ],
       beforeLogin: [
         "./components/payload/AdminLoginTurnstile.tsx#AdminLoginTurnstile",
       ],

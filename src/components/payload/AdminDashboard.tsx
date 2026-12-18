@@ -1,6 +1,7 @@
 import React from "react";
 import type { Payload } from "payload";
 import { SiteGrowthBoard } from "./SiteGrowthBoard";
+import { AdminDashboardTabs } from "./AdminDashboardTabs";
 
 type Props = {
   payload: Payload;
@@ -12,6 +13,22 @@ const jstKeyFormatter = new Intl.DateTimeFormat("en-CA", {
   month: "2-digit",
   day: "2-digit",
 });
+
+const jstDateTimeFormatter = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+function formatJSTDateTime(raw: string | Date): string {
+  const d = raw instanceof Date ? raw : new Date(raw);
+  if (Number.isNaN(d.getTime())) return "—";
+  return jstDateTimeFormatter.format(d);
+}
 
 function toJSTDateKey(date: Date): string {
   return jstKeyFormatter.format(date); // YYYY-MM-DD
@@ -51,6 +68,8 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
     recentWorksDocsRes,
     estimatePvRes,
     estimateEventsRes,
+    recentInquiriesRes,
+    recentPushSubsRes,
   ] = await Promise.all([
     payload.count({
       collection: "analytics-events",
@@ -171,6 +190,20 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
       depth: 0,
       overrideAccess: true,
     }),
+    payload.find({
+      collection: "inquiries",
+      sort: "-createdAt",
+      limit: 8,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: "push-subscriptions",
+      sort: "-createdAt",
+      limit: 5,
+      depth: 0,
+      overrideAccess: true,
+    }),
   ]);
 
   // 直近 7 日間の日別 PV 集計
@@ -211,6 +244,17 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
   }
   const totalShares = allShareEventsRes.totalDocs;
 
+  // お知らせ記事のいいね集計（累計＋記事パス別マップ）
+  let totalLikes = 0;
+  const newsLikesMap = new Map<string, number>();
+  for (const doc of recentNewsDocsRes.docs) {
+    const likes = typeof doc.likes === "number" && doc.likes > 0 ? doc.likes : 0;
+    if (likes > 0) {
+      totalLikes += likes;
+      newsLikesMap.set(`/news/${doc.id}`, likes);
+    }
+  }
+
   // 人気記事ランキング（TOP 5）
   const articleMap = new Map<
     string,
@@ -221,6 +265,7 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
       articleId: string;
       views: number;
       shares: number;
+      likes: number;
     }
   >();
 
@@ -239,6 +284,7 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
         articleId: ev.articleId || "",
         views: 1,
         shares: articleShareMap.get(ev.path) || 0,
+        likes: newsLikesMap.get(ev.path) || 0,
       });
     }
   }
@@ -428,40 +474,188 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
     }
   }
 
-  return (
-    <section className="nsp-dash" aria-label="サイト分析ダッシュボード">
-      <div className="nsp-dash__header">
-        <div>
-          <span className="nsp-dash__eyebrow">NSPRODUCE ANALYTICS</span>
-          <h2 className="nsp-dash__title">サイト状況ダッシュボード</h2>
-        </div>
-        <div className="nsp-dash__quick-links">
-          <a
-            href="/ns-console-4383/collections/news/create"
-            className="nsp-dash__quick-btn nsp-dash__quick-btn--primary"
-          >
-            ＋ お知らせを書く
-          </a>
-          <a
-            href="/ns-console-4383/collections/works/create"
-            className="nsp-dash__quick-btn"
-          >
-            ＋ 制作実績を追加
-          </a>
-        </div>
-      </div>
+  // タブバッジ用の現在レベル算出（SiteGrowthBoard と同一基準）
+  const isWithered = daysSinceLastUpdate !== null && daysSinceLastUpdate >= 30;
+  const growthExp = isWithered
+    ? 0
+    : activeCycleCount * 10 +
+      totalPvRes.totalDocs * 1 +
+      totalShares * 10 +
+      totalLikes * 10 +
+      totalInquiriesRes.totalDocs * 25;
+  const growthLevel =
+    growthExp >= 900
+      ? 5
+      : growthExp >= 500
+        ? 4
+        : growthExp >= 250
+          ? 3
+          : growthExp >= 100
+            ? 2
+            : 1;
 
-      {/* サイト育成ボード（レベル・成長イラスト・今月の目標・バッジ・シェア） */}
-      <SiteGrowthBoard
-        publishedCount={totalPublished}
-        activeCycleCount={activeCycleCount}
-        totalPv={totalPvRes.totalDocs}
-        totalShares={totalShares}
-        totalInquiries={totalInquiriesRes.totalDocs}
-        monthlyUpdates={monthlyUpdates}
-        daysSinceLastUpdate={daysSinceLastUpdate}
-      />
+  // サイト内の重要な通知タイムライン生成（最新順）
+  type SiteNotification = {
+    id: string;
+    category: "alert" | "inquiry" | "estimate" | "push" | "content";
+    badge: string;
+    title: string;
+    detail?: string;
+    timestamp: number;
+    dateTimeLabel: string;
+    href?: string;
+    isPinned?: boolean;
+  };
 
+  const notifications: SiteNotification[] = [];
+
+  // 1. サイト育成アラート（7日以上未更新の場合に先頭表示）
+  if (daysSinceLastUpdate !== null && daysSinceLastUpdate >= 7) {
+    const isWitheredAlert = daysSinceLastUpdate >= 30;
+    const isPinchAlert = daysSinceLastUpdate >= 21 && daysSinceLastUpdate < 30;
+    notifications.push({
+      id: "growth-alert",
+      category: "alert",
+      badge: isWitheredAlert
+        ? "育成リセット"
+        : isPinchAlert
+          ? "更新ピンチ"
+          : "更新リマインド",
+      title: isWitheredAlert
+        ? `前回の記事更新から ${daysSinceLastUpdate} 日経過し、育成ステージがリセットされました`
+        : `前回の記事更新から ${daysSinceLastUpdate} 日経過しています（残り ${Math.max(0, 30 - daysSinceLastUpdate)} 日）`,
+      detail: "新しいお知らせまたは制作実績を公開すると元気な状態に戻ります。",
+      timestamp: now.getTime(),
+      dateTimeLabel: formatJSTDateTime(now),
+      href: "/ns-console-4383/collections/news/create",
+      isPinned: true,
+    });
+  }
+
+  // 2. お問い合わせ受信
+  for (const inq of recentInquiriesRes.docs) {
+    const ts = new Date(inq.createdAt).getTime();
+    if (Number.isNaN(ts)) continue;
+    const isNew = inq.status === "new";
+    notifications.push({
+      id: `inq-${inq.id}`,
+      category: "inquiry",
+      badge: isNew ? "未対応の問合せ" : "お問い合わせ",
+      title: `${inq.name} 様から「${inq.inquiryType || "お問い合わせ"}」を受信しました`,
+      detail: inq.company ? `会社名・屋号：${inq.company}` : undefined,
+      timestamp: ts,
+      dateTimeLabel: formatJSTDateTime(inq.createdAt),
+      href: `/ns-console-4383/collections/inquiries/${inq.id}`,
+    });
+  }
+
+  // 3. お見積りシミュレーター（完了・問合せ遷移・送信完了）
+  const importantEstimateEvents = estimateEventsRes.docs
+    .filter(
+      (ev) =>
+        ev.eventType === "estimate_contact" ||
+        ev.eventType === "estimate_complete" ||
+        ev.eventType === "estimate_submit"
+    )
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    )
+    .slice(0, 6);
+
+  for (const ev of importantEstimateEvents) {
+    const ts = new Date(ev.createdAt).getTime();
+    if (Number.isNaN(ts)) continue;
+    const plan = ev.articleTitle || "お見積りプラン";
+    const priceNum = Number(ev.articleId);
+    const priceText =
+      Number.isFinite(priceNum) && priceNum > 0
+        ? `（税抜目安 ${priceNum.toLocaleString("ja-JP")}円〜）`
+        : "";
+
+    let badge = "見積り完了";
+    let title = `お見積りシミュレーターで「${plan}」${priceText} が算出されました`;
+    if (ev.eventType === "estimate_contact") {
+      badge = "見積り→問合せ";
+      title = `「${plan}」${priceText} の結果からお問い合わせ画面へ遷移しました`;
+    } else if (ev.eventType === "estimate_submit") {
+      badge = "見積り送信完了";
+      title = `「${plan}」${priceText} の連携フォームからお問い合わせが送信されました`;
+    }
+
+    notifications.push({
+      id: `est-${ev.id}`,
+      category: "estimate",
+      badge,
+      title,
+      detail: [ev.device, ev.os, ev.browser].filter(Boolean).join(" / ") || undefined,
+      timestamp: ts,
+      dateTimeLabel: formatJSTDateTime(ev.createdAt),
+      href: "/ns-console-4383/collections/analytics-events",
+    });
+  }
+
+  // 4. プッシュ通知の新規購読
+  for (const sub of recentPushSubsRes.docs) {
+    const ts = new Date(sub.createdAt).getTime();
+    if (Number.isNaN(ts)) continue;
+    const envLabel = [sub.device, sub.os, sub.browser]
+      .filter(Boolean)
+      .join(" / ");
+    notifications.push({
+      id: `push-${sub.id}`,
+      category: "push",
+      badge: "通知購読",
+      title: envLabel
+        ? `${envLabel} がプッシュ通知をオンにしました`
+        : "新しい端末がプッシュ通知をオンにしました",
+      detail: sub.userEmail ? `会員：${sub.userEmail}` : undefined,
+      timestamp: ts,
+      dateTimeLabel: formatJSTDateTime(sub.createdAt),
+      href: "/ns-console-4383/collections/push-subscriptions",
+    });
+  }
+
+  // 5. お知らせ・制作実績の最新公開（各3件）
+  for (const doc of recentNewsDocsRes.docs.slice(0, 3)) {
+    const raw = doc.publishedAt || doc.createdAt;
+    const ts = new Date(raw).getTime();
+    if (Number.isNaN(ts)) continue;
+    notifications.push({
+      id: `news-${doc.id}`,
+      category: "content",
+      badge: "お知らせ公開",
+      title: `お知らせ「${doc.title}」を公開しました`,
+      timestamp: ts,
+      dateTimeLabel: formatJSTDateTime(raw),
+      href: `/ns-console-4383/collections/news/${doc.id}`,
+    });
+  }
+
+  for (const doc of recentWorksDocsRes.docs.slice(0, 3)) {
+    const raw = doc.publishedAt || doc.createdAt;
+    const ts = new Date(raw).getTime();
+    if (Number.isNaN(ts)) continue;
+    notifications.push({
+      id: `works-${doc.id}`,
+      category: "content",
+      badge: "制作実績公開",
+      title: `制作実績「${doc.title}」を公開しました`,
+      timestamp: ts,
+      dateTimeLabel: formatJSTDateTime(raw),
+      href: `/ns-console-4383/collections/works/${doc.id}`,
+    });
+  }
+
+  notifications.sort((a, b) => {
+    if (a.isPinned && !b.isPinned) return -1;
+    if (!a.isPinned && b.isPinned) return 1;
+    return b.timestamp - a.timestamp;
+  });
+  const latestNotifications = notifications.slice(0, 12);
+
+  const overviewContent = (
+    <>
       {/* KPI カード 4 枚 */}
       <div className="nsp-dash__kpis">
         <div className="nsp-dash__kpi">
@@ -569,7 +763,7 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
         <div className="nsp-dash__panel">
           <div className="nsp-dash__panel-head">
             <h3 className="nsp-dash__panel-title">人気記事ランキング（TOP 5）</h3>
-            <span className="nsp-dash__panel-meta">PV / シェア数</span>
+            <span className="nsp-dash__panel-meta">PV / いいね / シェア</span>
           </div>
 
           {topArticles.length > 0 ? (
@@ -606,6 +800,7 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
                       </div>
                       <div className="nsp-dash__rank-stats">
                         <strong>{art.views} PV</strong>
+                        {art.likes > 0 && <span>♡ {art.likes}</span>}
                         {art.shares > 0 && <span>{art.shares} シェア</span>}
                       </div>
                     </a>
@@ -642,9 +837,11 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
           )}
         </div>
       </div>
+    </>
+  );
 
-      {/* お見積りシミュレーター分析パネル */}
-      <div className="nsp-dash__panel nsp-dash__panel--estimate">
+  const estimateContent = (
+    <div className="nsp-dash__panel nsp-dash__panel--estimate">
         <div className="nsp-dash__panel-head">
           <div>
             <h3 className="nsp-dash__panel-title">
@@ -775,6 +972,129 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
             )}
           </div>
         </div>
+      </div>
+  );
+
+  const growthContent = (
+    <SiteGrowthBoard
+      publishedCount={totalPublished}
+      activeCycleCount={activeCycleCount}
+      totalPv={totalPvRes.totalDocs}
+      totalShares={totalShares}
+      totalLikes={totalLikes}
+      totalInquiries={totalInquiriesRes.totalDocs}
+      totalEstimateCompletes={estimateCompletes}
+      totalPushSubs={pushSubsRes.totalDocs}
+      monthlyUpdates={monthlyUpdates}
+      daysSinceLastUpdate={daysSinceLastUpdate}
+    />
+  );
+
+  return (
+    <section className="nsp-dash" aria-label="サイト分析ダッシュボード">
+      <div className="nsp-dash__header">
+        <div>
+          <span className="nsp-dash__eyebrow">NSPRODUCE ANALYTICS</span>
+          <h2 className="nsp-dash__title">サイト状況ダッシュボード</h2>
+        </div>
+        <div className="nsp-dash__quick-links">
+          <a
+            href="/ns-console-4383/collections/news/create"
+            className="nsp-dash__quick-btn nsp-dash__quick-btn--primary"
+          >
+            ＋ お知らせを書く
+          </a>
+          <a
+            href="/ns-console-4383/collections/works/create"
+            className="nsp-dash__quick-btn"
+          >
+            ＋ 制作実績を追加
+          </a>
+        </div>
+      </div>
+
+      <AdminDashboardTabs
+        unreadCount={unreadCount}
+        estimateCompletes={estimateCompletes}
+        growthLevel={growthLevel}
+        overviewContent={overviewContent}
+        estimateContent={estimateContent}
+        growthContent={growthContent}
+      />
+
+      {/* サイト内の重要な通知・最新アクティビティ（日時付き） */}
+      <div className="nsp-dash__panel nsp-dash__panel--notices">
+        <div className="nsp-dash__panel-head">
+          <div>
+            <h3 className="nsp-dash__panel-title">
+              サイト内の重要な通知・最新履歴
+            </h3>
+            <span className="nsp-dash__panel-meta">
+              お問い合わせ・お見積り・通知購読・公開履歴（日本時間 / 最新12件）
+            </span>
+          </div>
+          {unreadCount > 0 && (
+            <a
+              href="/ns-console-4383/collections/inquiries"
+              className="nsp-dash__notice-alert-link"
+            >
+              未対応のお問い合わせ {unreadCount}件を確認 →
+            </a>
+          )}
+        </div>
+
+        {latestNotifications.length > 0 ? (
+          <ul className="nsp-dash__notice-list">
+            {latestNotifications.map((item) => {
+              const content = (
+                <>
+                  <time className="nsp-dash__notice-time">
+                    {item.dateTimeLabel}
+                  </time>
+                  <span
+                    className={`nsp-dash__notice-badge is-${item.category}`}
+                  >
+                    {item.badge}
+                  </span>
+                  <div className="nsp-dash__notice-body">
+                    <span className="nsp-dash__notice-title">{item.title}</span>
+                    {item.detail && (
+                      <span className="nsp-dash__notice-detail">
+                        {item.detail}
+                      </span>
+                    )}
+                  </div>
+                  {item.href && (
+                    <span className="nsp-dash__notice-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  )}
+                </>
+              );
+
+              return (
+                <li
+                  key={item.id}
+                  className={`nsp-dash__notice-item ${
+                    item.isPinned ? "is-pinned" : ""
+                  }`}
+                >
+                  {item.href ? (
+                    <a href={item.href} className="nsp-dash__notice-row">
+                      {content}
+                    </a>
+                  ) : (
+                    <div className="nsp-dash__notice-row">{content}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="nsp-dash__empty">
+            まだ通知履歴がありません。お問い合わせ受信やお見積り完了、通知購読があると日時付きでここに表示されます。
+          </p>
+        )}
       </div>
     </section>
   );

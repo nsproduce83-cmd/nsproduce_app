@@ -1,12 +1,19 @@
 import React from "react";
 import { SiteGrowthShare } from "./SiteGrowthShare";
+import {
+  SiteGrowthBadgeArchive,
+  type GrowthBadgeItem,
+} from "./SiteGrowthBadgeArchive";
 
 type SiteGrowthBoardProps = {
   publishedCount: number;
   activeCycleCount: number;
   totalPv: number;
   totalShares: number;
+  totalLikes: number;
   totalInquiries: number;
+  totalEstimateCompletes: number;
+  totalPushSubs: number;
   monthlyUpdates: number;
   daysSinceLastUpdate: number | null;
 };
@@ -213,76 +220,15 @@ function GrowthPlantSvg({
   );
 }
 
-function BadgeLineIcon({ type }: { type: string }) {
-  const props = {
-    width: 17,
-    height: 17,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.9,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true,
-  };
-
-  switch (type) {
-    case "first-post":
-      return (
-        <svg {...props}>
-          <path d="M12 20h9" />
-          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-        </svg>
-      );
-    case "five-posts":
-      return (
-        <svg {...props}>
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <polyline points="14 2 14 8 20 8" />
-          <line x1="8" y1="13" x2="16" y2="13" />
-          <line x1="8" y1="17" x2="13" y2="17" />
-        </svg>
-      );
-    case "ten-posts":
-      return (
-        <svg {...props}>
-          <circle cx="12" cy="8" r="6" />
-          <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
-        </svg>
-      );
-    case "pv-100":
-      return (
-        <svg {...props}>
-          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
-          <circle cx="12" cy="12" r="3" />
-        </svg>
-      );
-    case "first-share":
-      return (
-        <svg {...props}>
-          <circle cx="18" cy="5" r="3" />
-          <circle cx="6" cy="12" r="3" />
-          <circle cx="18" cy="19" r="3" />
-          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-          <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-        </svg>
-      );
-    default:
-      return (
-        <svg {...props}>
-          <rect x="2" y="4" width="20" height="16" rx="2" />
-          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-        </svg>
-      );
-  }
-}
-
 export const SiteGrowthBoard: React.FC<SiteGrowthBoardProps> = ({
   publishedCount,
   activeCycleCount,
   totalPv,
   totalShares,
+  totalLikes,
   totalInquiries,
+  totalEstimateCompletes,
+  totalPushSubs,
   monthlyUpdates,
   daysSinceLastUpdate,
 }) => {
@@ -292,9 +238,10 @@ export const SiteGrowthBoard: React.FC<SiteGrowthBoardProps> = ({
   // 枯れている場合は 0pt・Lv.1 にリセット（次に記事を公開すると今期の育成として 1 から再スタート）
   const exp = isWithered
     ? 0
-    : activeCycleCount * 30 +
+    : activeCycleCount * 10 +
       totalPv * 1 +
       totalShares * 10 +
+      totalLikes * 10 +
       totalInquiries * 25;
   const stage = isWithered ? STAGES[0] : getStage(exp);
   const displayStageName = isWithered ? "枯れてしまいました…" : stage.name;
@@ -336,48 +283,227 @@ export const SiteGrowthBoard: React.FC<SiteGrowthBoardProps> = ({
     Math.round((monthlyUpdates / monthlyGoal) * 100)
   );
 
-  const badges = [
+  const badges: GrowthBadgeItem[] = [
+    // --- コンテンツ発信 ---
     {
-      iconType: "first-post",
+      id: "first-post",
+      category: "content",
+      rank: "bronze",
+      iconType: "pen",
       label: "初投稿",
-      hint: publishedCount >= 1 ? "達成済み" : "記事 1本公開",
+      description: "最初の公開記事を1本投稿する",
+      current: publishedCount,
+      target: 1,
+      unit: "本",
       achieved: publishedCount >= 1,
     },
     {
-      iconType: "five-posts",
+      id: "five-posts",
+      category: "content",
+      rank: "bronze",
+      iconType: "doc",
       label: "5記事達成",
-      hint:
-        publishedCount >= 5
-          ? "達成済み"
-          : `あと ${5 - publishedCount}本`,
+      description: "累計5本のコンテンツを公開する",
+      current: publishedCount,
+      target: 5,
+      unit: "本",
       achieved: publishedCount >= 5,
     },
     {
-      iconType: "ten-posts",
+      id: "ten-posts",
+      category: "content",
+      rank: "silver",
+      iconType: "award",
       label: "10記事達成",
-      hint:
-        publishedCount >= 10
-          ? "達成済み"
-          : `あと ${10 - publishedCount}本`,
+      description: "累計10本のコンテンツを公開する",
+      current: publishedCount,
+      target: 10,
+      unit: "本",
       achieved: publishedCount >= 10,
     },
     {
-      iconType: "pv-100",
+      id: "thirty-posts",
+      category: "content",
+      rank: "gold",
+      iconType: "crown",
+      label: "30記事マスター",
+      description: "累計30本のコンテンツを積み上げる",
+      current: publishedCount,
+      target: 30,
+      unit: "本",
+      achieved: publishedCount >= 30,
+    },
+    {
+      id: "monthly-goal",
+      category: "content",
+      rank: "silver",
+      iconType: "calendar",
+      label: "今月の目標達成",
+      description: `今月の更新目標（${monthlyGoal}記事）をクリアする`,
+      current: monthlyUpdates,
+      target: monthlyGoal,
+      unit: "本",
+      achieved: monthlyUpdates >= monthlyGoal,
+    },
+
+    // --- アクセス・反響 ---
+    {
+      id: "pv-100",
+      category: "engagement",
+      rank: "bronze",
+      iconType: "eye",
       label: "100 PV突破",
-      hint: totalPv >= 100 ? "達成済み" : `あと ${100 - totalPv} PV`,
+      description: "累計ページ閲覧数 100 PV を達成する",
+      current: totalPv,
+      target: 100,
+      unit: "PV",
       achieved: totalPv >= 100,
     },
     {
-      iconType: "first-share",
+      id: "pv-500",
+      category: "engagement",
+      rank: "silver",
+      iconType: "eye",
+      label: "500 PV突破",
+      description: "累計ページ閲覧数 500 PV を達成する",
+      current: totalPv,
+      target: 500,
+      unit: "PV",
+      achieved: totalPv >= 500,
+    },
+    {
+      id: "pv-1000",
+      category: "engagement",
+      rank: "gold",
+      iconType: "crown",
+      label: "1,000 PV達成",
+      description: "累計ページ閲覧数 1,000 PV を達成する",
+      current: totalPv,
+      target: 1000,
+      unit: "PV",
+      achieved: totalPv >= 1000,
+    },
+    {
+      id: "first-like",
+      category: "engagement",
+      rank: "bronze",
+      iconType: "heart",
+      label: "初いいね獲得",
+      description: "お知らせ記事で初めていいねをもらう",
+      current: totalLikes,
+      target: 1,
+      unit: "回",
+      achieved: totalLikes >= 1,
+    },
+    {
+      id: "ten-likes",
+      category: "engagement",
+      rank: "silver",
+      iconType: "heart",
+      label: "いいね10達成",
+      description: "お知らせ記事の累計いいね 10回を達成する",
+      current: totalLikes,
+      target: 10,
+      unit: "回",
+      achieved: totalLikes >= 10,
+    },
+    {
+      id: "first-share",
+      category: "engagement",
+      rank: "bronze",
+      iconType: "share",
       label: "初シェア獲得",
-      hint: totalShares >= 1 ? "達成済み" : "SNSシェア 1回",
+      description: "SNSシェアまたはURLコピーを1回獲得する",
+      current: totalShares,
+      target: 1,
+      unit: "回",
       achieved: totalShares >= 1,
     },
     {
-      iconType: "first-inquiry",
+      id: "ten-shares",
+      category: "engagement",
+      rank: "silver",
+      iconType: "share",
+      label: "拡散クリエイター",
+      description: "SNSシェア・URLコピー累計10回を達成する",
+      current: totalShares,
+      target: 10,
+      unit: "回",
+      achieved: totalShares >= 10,
+    },
+
+    // --- 成果・ファン ---
+    {
+      id: "first-estimate",
+      category: "business",
+      rank: "bronze",
+      iconType: "calc",
+      label: "初見積り完了",
+      description: "お見積りシミュレーターを最後まで1回完了してもらう",
+      current: totalEstimateCompletes,
+      target: 1,
+      unit: "件",
+      achieved: totalEstimateCompletes >= 1,
+    },
+    {
+      id: "ten-estimates",
+      category: "business",
+      rank: "silver",
+      iconType: "calc",
+      label: "見積り10件突破",
+      description: "お見積りシミュレーター完了を累計10件達成する",
+      current: totalEstimateCompletes,
+      target: 10,
+      unit: "件",
+      achieved: totalEstimateCompletes >= 10,
+    },
+    {
+      id: "first-inquiry",
+      category: "business",
+      rank: "bronze",
+      iconType: "mail",
       label: "初お問い合わせ",
-      hint: totalInquiries >= 1 ? "達成済み" : "問い合わせ 1件",
+      description: "Webサイトから初めてお問い合わせを受信する",
+      current: totalInquiries,
+      target: 1,
+      unit: "件",
       achieved: totalInquiries >= 1,
+    },
+    {
+      id: "five-inquiries",
+      category: "business",
+      rank: "silver",
+      iconType: "mail",
+      label: "信頼の窓口",
+      description: "累計5件のお問い合わせを受信する",
+      current: totalInquiries,
+      target: 5,
+      unit: "件",
+      achieved: totalInquiries >= 5,
+    },
+    {
+      id: "first-push",
+      category: "business",
+      rank: "bronze",
+      iconType: "bell",
+      label: "初ファン獲得",
+      description: "プッシュ通知の購読端末を1台以上獲得する",
+      current: totalPushSubs,
+      target: 1,
+      unit: "端末",
+      achieved: totalPushSubs >= 1,
+    },
+    {
+      id: "max-level",
+      category: "business",
+      rank: "gold",
+      iconType: "tree",
+      label: "実り・大樹到達",
+      description: "サイト育成ステージ最高位の Lv.5 に到達する",
+      current: stage.level,
+      target: 5,
+      unit: "Lv",
+      achieved: stage.level >= 5,
     },
   ];
   const achievedCount = badges.filter((b) => b.achieved).length;
@@ -445,13 +571,13 @@ export const SiteGrowthBoard: React.FC<SiteGrowthBoardProps> = ({
             <p className="nsp-growth__next">
               {stage.nextExp === null
                 ? "最高ステージ到達！これからもサイトを育て続けましょう。"
-                : `次のステージまであと ${remainingExp} pt（記事公開 +30pt / シェア +10pt）`}
+                : `次のステージまであと ${remainingExp} pt（記事公開 +10pt / いいね +10pt / シェア +10pt）`}
             </p>
             <p className="nsp-growth__cheer">{cheerMessage}</p>
           </div>
         </div>
 
-        {/* 右：今月の更新目標 ＋ 成長バッジコレクション */}
+        {/* 右：今月の更新目標 ＋ 育成サマリー */}
         <div className="nsp-growth__activity">
           <div className="nsp-growth__mission">
             <div className="nsp-growth__mission-head">
@@ -468,31 +594,29 @@ export const SiteGrowthBoard: React.FC<SiteGrowthBoardProps> = ({
             </div>
           </div>
 
-          <div className="nsp-growth__badges">
-            <span className="nsp-growth__sub-label">
-              成長バッジコレクション（{achievedCount} / {badges.length} 達成）
-            </span>
-            <ul className="nsp-growth__badge-grid">
-              {badges.map((b) => (
-                <li
-                  key={b.label}
-                  className={`nsp-growth__badge-card ${
-                    b.achieved ? "is-achieved" : ""
-                  }`}
-                >
-                  <span className="nsp-growth__badge-icon">
-                    <BadgeLineIcon type={b.iconType} />
-                  </span>
-                  <div className="nsp-growth__badge-text">
-                    <span className="nsp-growth__badge-name">{b.label}</span>
-                    <span className="nsp-growth__badge-hint">{b.hint}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
+          <div className="nsp-growth__quick-stats">
+            <div className="nsp-growth__stat-pill">
+              <span>公開記事</span>
+              <strong>{publishedCount}</strong>
+            </div>
+            <div className="nsp-growth__stat-pill">
+              <span>累計いいね</span>
+              <strong>{totalLikes}</strong>
+            </div>
+            <div className="nsp-growth__stat-pill">
+              <span>見積り完了</span>
+              <strong>{totalEstimateCompletes}</strong>
+            </div>
+            <div className="nsp-growth__stat-pill">
+              <span>通知購読</span>
+              <strong>{totalPushSubs}</strong>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* 成長バッジアーカイブ（コレクション図鑑） */}
+      <SiteGrowthBadgeArchive badges={badges} />
     </div>
   );
 };
