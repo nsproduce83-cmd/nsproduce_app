@@ -11,7 +11,7 @@ export const News: CollectionConfig = {
   admin: {
     group: "メニュー",
     useAsTitle: "title",
-    defaultColumns: ["title", "_status", "category", "membersOnly", "publishedAt"],
+    defaultColumns: ["title", "_status", "category", "likes", "membersOnly", "publishedAt"],
   },
   versions: {
     drafts: true,
@@ -93,6 +93,17 @@ export const News: CollectionConfig = {
         date: {
           pickerAppearance: "dayAndTime",
         },
+      },
+    },
+    {
+      name: "likes",
+      label: "いいね数",
+      type: "number",
+      defaultValue: 0,
+      min: 0,
+      admin: {
+        position: "sidebar",
+        readOnly: true,
       },
     },
     {

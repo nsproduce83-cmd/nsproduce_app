@@ -69,14 +69,26 @@ export default function PrivacyPage() {
           </div>
 
           <div className="p-privacy__block">
-            <h2 className="p-privacy__heading">4. 個人情報の安全管理および開示・削除</h2>
+            <h2 className="p-privacy__heading">
+              4. アクセスログおよび Cookie・ブラウザストレージの利用について
+            </h2>
+            <p className="p-privacy__text">
+              当サイトでは、サイトの利用状況の把握やコンテンツ改善、セキュリティ向上のため、閲覧ページ・アクセス日時・IPアドレス・ご利用の端末やブラウザ情報・参照元（リファラー）等のアクセスログを自社サーバー内で記録しております。これらの情報は個人を特定する目的では利用いたしません。
+            </p>
+            <p className="p-privacy__text">
+              また、会員ログイン状態の維持、お見積りシミュレーターからお問い合わせフォームへの入力引き継ぎ、記事への「いいね」状態の保持などの機能提供のために、Cookie およびブラウザのストレージ機能（sessionStorage / localStorage）を使用しております。なお、当サイトでは外部の広告配信や行動ターゲティングを目的とした追跡 Cookie は使用しておりません。
+            </p>
+          </div>
+
+          <div className="p-privacy__block">
+            <h2 className="p-privacy__heading">5. 個人情報の安全管理および開示・削除</h2>
             <p className="p-privacy__text">
               当事業は、個人情報の漏洩・滅失・毀損を防止するため適切なセキュリティ対策を講じます。ご本人から自己の個人情報の開示、訂正、利用停止、またはアカウント削除のご希望があった場合には、ご本人確認のうえ速やかに対応いたします。
             </p>
           </div>
 
           <div className="p-privacy__block">
-            <h2 className="p-privacy__heading">5. お問い合わせ窓口</h2>
+            <h2 className="p-privacy__heading">6. お問い合わせ窓口</h2>
             <p className="p-privacy__text">
               本ポリシーおよび個人情報の取り扱いに関するお問い合わせは、当サイトのお問い合わせフォームよりご連絡ください。
             </p>

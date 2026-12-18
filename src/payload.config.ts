@@ -153,6 +153,14 @@ export default buildConfig({
           `ALTER TABLE public.push_subscriptions ADD COLUMN IF NOT EXISTS "${col}" varchar`
         );
       }
+
+      // お知らせ記事のいいね数列を本番DB（本体＋バージョンテーブル）にも自動補完
+      await pool.query(
+        `ALTER TABLE public.news ADD COLUMN IF NOT EXISTS "likes" numeric DEFAULT 0`
+      );
+      await pool.query(
+        `ALTER TABLE public._news_v ADD COLUMN IF NOT EXISTS "version_likes" numeric DEFAULT 0`
+      );
     } catch (err) {
       payload.logger.warn(
         { err },

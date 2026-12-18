@@ -10,6 +10,7 @@ import { getNewsDetail, getCategoryName, getServerAuthUser } from "@/libs/client
 import { formatDateJST } from "@/libs/date";
 import ShareButtons from "@/components/ShareButtons";
 import ArticleLightbox from "@/components/ArticleLightbox";
+import NewsLikeButton from "@/components/NewsLikeButton";
 
 const newsRichTextConverters: JSXConvertersFunction = ({
   defaultConverters,
@@ -302,6 +303,11 @@ export default async function NewsDetailPage({ params }: Props) {
               </div>
             </ArticleLightbox>
           )}
+
+          <NewsLikeButton
+            newsId={news.id}
+            initialLikes={typeof news.likes === "number" ? news.likes : 0}
+          />
 
           {!news.membersOnly && (
             <ShareButtons

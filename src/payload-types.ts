@@ -150,6 +150,7 @@ export interface Work {
   link?: string | null;
   category?: string[] | null;
   publishedAt?: string | null;
+  likes?: number | null;
   legacyId?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -200,6 +201,7 @@ export interface News {
   category?: (number | null) | Category;
   membersOnly?: boolean | null;
   publishedAt?: string | null;
+  likes?: number | null;
   legacyId?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -450,6 +452,7 @@ export interface WorksSelect<T extends boolean = true> {
   link?: T;
   category?: T;
   publishedAt?: T;
+  likes?: T;
   legacyId?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -465,6 +468,7 @@ export interface NewsSelect<T extends boolean = true> {
   category?: T;
   membersOnly?: T;
   publishedAt?: T;
+  likes?: T;
   legacyId?: T;
   updatedAt?: T;
   createdAt?: T;
