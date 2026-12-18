@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sendTrackEvent } from "@/utils/trackEvent";
+import EstimatePrintSheet from "./EstimatePrintSheet";
 import {
   DESIGN_OPTIONS,
   FEATURE_OPTIONS,
@@ -68,6 +69,7 @@ export default function EstimateSimulator() {
   const [featureIds, setFeatureIds] = useState<string[]>([]);
   const [timelineId, setTimelineId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [showPrintSheet, setShowPrintSheet] = useState(false);
 
   const selectedPurpose = useMemo(
     () => PURPOSE_OPTIONS.find((o) => o.id === purposeId) ?? null,
@@ -88,6 +90,13 @@ export default function EstimateSimulator() {
     }
     return FEATURE_OPTIONS;
   }, [scopeId]);
+
+  const selectedTimelineLabel = useMemo(
+    () =>
+      TIMELINE_OPTIONS.find((o) => o.id === timelineId)?.label ??
+      TIMELINE_OPTIONS[0].label,
+    [timelineId]
+  );
 
   const result = useMemo(() => {
     if (step !== 6 || !purposeId || !scopeId || !designId || !timelineId) {
@@ -183,6 +192,7 @@ export default function EstimateSimulator() {
     setFeatureIds([]);
     setTimelineId(null);
     setCopied(false);
+    setShowPrintSheet(false);
     goToStep(1);
   };
 
@@ -692,6 +702,26 @@ export default function EstimateSimulator() {
               <div className="p-estimate__cta-sub">
                 <button
                   type="button"
+                  className="p-estimate__sub-btn is-print"
+                  onClick={() => setShowPrintSheet(true)}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 9V2h12v7" />
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                    <rect x="6" y="14" width="12" height="8" />
+                  </svg>
+                  <span>社内検討用の概算見積書（印刷 / PDF）</span>
+                </button>
+                <button
+                  type="button"
                   className="p-estimate__sub-btn"
                   onClick={handleCopySummary}
                 >
@@ -716,6 +746,14 @@ export default function EstimateSimulator() {
           </div>
         )}
       </div>
+
+      {showPrintSheet && result && (
+        <EstimatePrintSheet
+          result={result}
+          timelineLabel={selectedTimelineLabel}
+          onClose={() => setShowPrintSheet(false)}
+        />
+      )}
     </div>
   );
 }
