@@ -78,6 +78,39 @@ export default function PushNotificationToggle({ variant = "bar" }: Props) {
         if (reg) {
           const existing = await reg.pushManager.getSubscription();
           setIsSubscribed(Boolean(existing));
+          // 既に購読済みの端末はセッション1回だけサーバーへ同期（端末情報・ログイン後のuserEmail補完）
+          if (existing) {
+            const syncKey = `nsp_push_synced:${existing.endpoint.slice(-16)}`;
+            const alreadySynced = (() => {
+              try {
+                return Boolean(window.sessionStorage.getItem(syncKey));
+              } catch {
+                return false;
+              }
+            })();
+            if (!alreadySynced) {
+              const json = existing.toJSON();
+              const p256dh = json.keys?.p256dh || "";
+              const auth = json.keys?.auth || "";
+              if (p256dh && auth) {
+                subscribePushAction({
+                  endpoint: existing.endpoint,
+                  p256dh,
+                  auth,
+                })
+                  .then((res) => {
+                    if (res.success) {
+                      try {
+                        window.sessionStorage.setItem(syncKey, "1");
+                      } catch {
+                        // noop
+                      }
+                    }
+                  })
+                  .catch(() => {});
+              }
+            }
+          }
         }
         setSupport("ready");
       } catch {

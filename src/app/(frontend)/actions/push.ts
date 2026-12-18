@@ -1,6 +1,8 @@
 "use server";
 
+import { headers } from "next/headers";
 import { getPayloadClient, getServerAuthUser } from "@/libs/client";
+import { parseUserAgent } from "@/utils/userAgent";
 
 type SubscriptionInput = {
   endpoint: string;
@@ -16,10 +18,14 @@ export async function subscribePushAction(
   }
 
   try {
-    const [payload, user] = await Promise.all([
+    const [payload, user, headerList] = await Promise.all([
       getPayloadClient(),
       getServerAuthUser(),
+      headers(),
     ]);
+
+    const ua = headerList.get("user-agent") || "";
+    const { device, os, browser } = parseUserAgent(ua);
 
     const existing = await payload.find({
       collection: "push-subscriptions",
@@ -36,6 +42,9 @@ export async function subscribePushAction(
           p256dh: input.p256dh,
           auth: input.auth,
           userEmail: user?.email ?? existing.docs[0].userEmail ?? undefined,
+          device,
+          os,
+          browser,
         },
         overrideAccess: true,
       });
@@ -47,6 +56,9 @@ export async function subscribePushAction(
           p256dh: input.p256dh,
           auth: input.auth,
           userEmail: user?.email ?? undefined,
+          device,
+          os,
+          browser,
         },
         overrideAccess: true,
       });

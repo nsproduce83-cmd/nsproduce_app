@@ -9,7 +9,7 @@ export const PushSubscriptions: CollectionConfig = {
   admin: {
     group: "管理・設定",
     useAsTitle: "endpoint",
-    defaultColumns: ["userEmail", "endpoint", "createdAt"],
+    defaultColumns: ["device", "os", "browser", "userEmail", "createdAt"],
   },
   access: {
     // 購読エンドポイント保護のため REST API は管理者のみ
@@ -39,6 +39,21 @@ export const PushSubscriptions: CollectionConfig = {
     {
       name: "userEmail",
       label: "会員メールアドレス（任意）",
+      type: "text",
+    },
+    {
+      name: "device",
+      label: "デバイス",
+      type: "text",
+    },
+    {
+      name: "os",
+      label: "OS",
+      type: "text",
+    },
+    {
+      name: "browser",
+      label: "ブラウザ",
       type: "text",
     },
   ],

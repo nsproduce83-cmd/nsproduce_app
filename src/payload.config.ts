@@ -145,6 +145,14 @@ export default buildConfig({
           `ALTER TYPE public.enum_analytics_events_event_type ADD VALUE IF NOT EXISTS '${val}'`
         );
       }
+
+      // プッシュ通知購読リストのデバイス・OS・ブラウザ列を本番DBにも自動補完
+      const pushCols = ["device", "os", "browser"];
+      for (const col of pushCols) {
+        await pool.query(
+          `ALTER TABLE public.push_subscriptions ADD COLUMN IF NOT EXISTS "${col}" varchar`
+        );
+      }
     } catch (err) {
       payload.logger.warn(
         { err },

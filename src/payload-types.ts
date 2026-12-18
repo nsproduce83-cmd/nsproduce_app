@@ -267,6 +267,9 @@ export interface PushSubscription {
   p256dh: string;
   auth: string;
   userEmail?: string | null;
+  device?: string | null;
+  os?: string | null;
+  browser?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -538,6 +541,9 @@ export interface PushSubscriptionsSelect<T extends boolean = true> {
   p256dh?: T;
   auth?: T;
   userEmail?: T;
+  device?: T;
+  os?: T;
+  browser?: T;
   updatedAt?: T;
   createdAt?: T;
 }
