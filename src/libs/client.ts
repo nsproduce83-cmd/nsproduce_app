@@ -42,6 +42,7 @@ type ListOptions = {
   limit?: number;
   sort?: string;
   page?: number;
+  categoryId?: number;
 };
 
 const fetchWorksListCached = unstable_cache(
@@ -74,13 +75,21 @@ const fetchWorksListCached = unstable_cache(
 );
 
 const fetchNewsListCached = unstable_cache(
-  async (limit: number, sort: string, page: number) => {
+  async (limit: number, sort: string, page: number, categoryId: number) => {
     const payload = await getPayloadClient();
     const res = await payload.find({
       collection: "news",
-      where: {
-        _status: { equals: "published" },
-      },
+      where:
+        categoryId > 0
+          ? {
+              and: [
+                { _status: { equals: "published" } },
+                { category: { equals: categoryId } },
+              ],
+            }
+          : {
+              _status: { equals: "published" },
+            },
       limit,
       sort,
       page,
@@ -96,6 +105,24 @@ const fetchNewsListCached = unstable_cache(
     };
   },
   ["payload-news-list"],
+  {
+    revalidate: 300,
+    tags: ["news"],
+  }
+);
+
+const fetchCategoriesCached = unstable_cache(
+  async (): Promise<Category[]> => {
+    const payload = await getPayloadClient();
+    const res = await payload.find({
+      collection: "categories",
+      limit: 100,
+      sort: "id",
+      depth: 0,
+    });
+    return res.docs;
+  },
+  ["payload-categories-list"],
   {
     revalidate: 300,
     tags: ["news"],
@@ -190,8 +217,13 @@ export async function getNewsList(options: ListOptions = {}) {
   return fetchNewsListCached(
     options.limit ?? 30,
     options.sort ?? "-publishedAt",
-    Math.max(1, options.page ?? 1)
+    Math.max(1, options.page ?? 1),
+    options.categoryId && options.categoryId > 0 ? options.categoryId : 0
   );
+}
+
+export async function getCategories(): Promise<Category[]> {
+  return fetchCategoriesCached();
 }
 
 export async function getWorkDetail(idOrLegacyId: string): Promise<Work> {

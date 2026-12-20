@@ -291,9 +291,18 @@ export default async function NewsDetailPage({ params }: Props) {
             <time className="p-news-page__date" dateTime={rawDate}>
               {formatDateJST(rawDate)}
             </time>
-            <span className="p-work-detail__cat">
-              {getCategoryName(news.category)}
-            </span>
+            {typeof news.category === "object" && news.category !== null ? (
+              <Link
+                href={`/news?category=${news.category.id}`}
+                className="p-work-detail__cat is-link"
+              >
+                {getCategoryName(news.category)}
+              </Link>
+            ) : (
+              <span className="p-work-detail__cat">
+                {getCategoryName(news.category)}
+              </span>
+            )}
           </div>
 
           {news.content && (

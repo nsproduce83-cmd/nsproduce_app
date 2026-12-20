@@ -4,10 +4,25 @@ type PaginationProps = {
   basePath: string;
   currentPage: number;
   totalPages: number;
+  query?: Record<string, string | undefined>;
 };
 
-function getPageHref(basePath: string, page: number) {
-  return page <= 1 ? basePath : `${basePath}?page=${page}`;
+function getPageHref(
+  basePath: string,
+  page: number,
+  query?: Record<string, string | undefined>
+) {
+  const params = new URLSearchParams();
+  if (query) {
+    for (const [key, value] of Object.entries(query)) {
+      if (value) params.set(key, value);
+    }
+  }
+  if (page > 1) {
+    params.set("page", String(page));
+  }
+  const qs = params.toString();
+  return qs ? `${basePath}?${qs}` : basePath;
 }
 
 function buildPageNumbers(currentPage: number, totalPages: number): (number | "ellipsis")[] {
@@ -33,6 +48,7 @@ export default function Pagination({
   basePath,
   currentPage,
   totalPages,
+  query,
 }: PaginationProps) {
   const safeTotalPages = Math.max(1, totalPages);
   const pages = buildPageNumbers(currentPage, safeTotalPages);
@@ -43,7 +59,7 @@ export default function Pagination({
         <li className="c-pagination__item">
           {currentPage > 1 ? (
             <Link
-              href={getPageHref(basePath, currentPage - 1)}
+              href={getPageHref(basePath, currentPage - 1, query)}
               className="c-pagination__link c-pagination__link--prev"
               aria-label="前のページへ"
             >
@@ -77,7 +93,7 @@ export default function Pagination({
                 </span>
               ) : (
                 <Link
-                  href={getPageHref(basePath, p)}
+                  href={getPageHref(basePath, p, query)}
                   className="c-pagination__link"
                 >
                   {p}
@@ -90,7 +106,7 @@ export default function Pagination({
         <li className="c-pagination__item">
           {currentPage < safeTotalPages ? (
             <Link
-              href={getPageHref(basePath, currentPage + 1)}
+              href={getPageHref(basePath, currentPage + 1, query)}
               className="c-pagination__link c-pagination__link--next"
               aria-label="次のページへ"
             >

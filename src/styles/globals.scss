@@ -5556,3 +5556,60 @@ main {
     transform: scale(1);
   }
 }
+
+
+/* ==================================================
+   .p-news-page__cats（お知らせ カテゴリー絞り込み）
+================================================== */
+.p-news-page__cats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: fluid(24, 36);
+}
+
+.p-news-page__cat-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #475569;
+  font-family: $font-jp, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: $primary-color;
+    color: $primary-color;
+    background-color: rgba($primary-color, 0.05);
+  }
+
+  &.is-active {
+    background-color: $primary-color;
+    border-color: $primary-color;
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba($primary-color, 0.26);
+  }
+}
+
+.p-work-detail__cat.is-link {
+  text-decoration: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    opacity: 0.85;
+    transform: translateY(-1px);
+  }
+}

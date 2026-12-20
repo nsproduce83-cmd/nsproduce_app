@@ -3,7 +3,12 @@ import Link from "next/link";
 import Pagination from "@/components/Pagination";
 import PushNotificationToggle from "@/components/PushNotificationToggle";
 import { formatDateJST } from "@/libs/date";
-import { getNewsList, getCategoryName, getServerAuthUser } from "@/libs/client";
+import {
+  getNewsList,
+  getCategories,
+  getCategoryName,
+  getServerAuthUser,
+} from "@/libs/client";
 
 export const metadata: Metadata = {
   title: "NEWS",
@@ -11,23 +16,33 @@ export const metadata: Metadata = {
 };
 
 type Props = {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; category?: string }>;
 };
 
 export default async function NewsPage({ searchParams }: Props) {
-  const { page } = await searchParams;
+  const { page, category } = await searchParams;
   const parsedPage = Number(page);
   const currentPage =
     Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
-  // Supabaseでログイン状態を確認（未ログイン時は通信せず即時判定）
-  const user = await getServerAuthUser();
+  // ログイン状態とカテゴリー一覧を並列取得
+  const [user, categories] = await Promise.all([
+    getServerAuthUser(),
+    getCategories(),
+  ]);
   const isLoggedIn = !!user;
+
+  const parsedCategoryId = Number(category);
+  const activeCategory =
+    Number.isInteger(parsedCategoryId) && parsedCategoryId > 0
+      ? categories.find((c) => c.id === parsedCategoryId) ?? null
+      : null;
 
   const newsData = await getNewsList({
     limit: 10,
     page: currentPage,
     sort: "-publishedAt",
+    categoryId: activeCategory?.id,
   });
   const newsList = newsData.contents;
 
@@ -61,6 +76,39 @@ export default async function NewsPage({ searchParams }: Props) {
       <section className="p-news-page__section">
         <div className="p-news-page__inner">
           <PushNotificationToggle variant="bar" />
+
+          {categories.length > 0 && (
+            <nav
+              className="p-news-page__cats"
+              aria-label="お知らせカテゴリー絞り込み"
+            >
+              <Link
+                href="/news"
+                className={`p-news-page__cat-btn ${
+                  !activeCategory ? "is-active" : ""
+                }`}
+                aria-current={!activeCategory ? "page" : undefined}
+              >
+                すべて
+              </Link>
+              {categories.map((cat) => {
+                const isActive = activeCategory?.id === cat.id;
+                return (
+                  <Link
+                    key={cat.id}
+                    href={`/news?category=${cat.id}`}
+                    className={`p-news-page__cat-btn ${
+                      isActive ? "is-active" : ""
+                    }`}
+                    aria-current={isActive ? "page" : undefined}
+                  >
+                    {cat.name}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
+
           {newsList.length > 0 ? (
             <>
             <ul className="p-news-page__list">
@@ -101,12 +149,28 @@ export default async function NewsPage({ searchParams }: Props) {
               basePath="/news"
               currentPage={newsData.currentPage}
               totalPages={newsData.totalPages}
+              query={
+                activeCategory
+                  ? { category: String(activeCategory.id) }
+                  : undefined
+              }
             />
           </>
           ) : (
-            <p className="p-works-page__empty">
-              現在公開中のお知らせはありません。
-            </p>
+            <div className="p-works-page__empty">
+              <p>
+                {activeCategory
+                  ? `「${activeCategory.name}」カテゴリーのお知らせは現在ありません。`
+                  : "現在公開中のお知らせはありません。"}
+              </p>
+              {activeCategory && (
+                <p style={{ marginTop: "16px" }}>
+                  <Link href="/news" className="p-news-page__cat-btn">
+                    すべてのお知らせを見る
+                  </Link>
+                </p>
+              )}
+            </div>
           )}
         </div>
       </section>
