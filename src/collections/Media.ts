@@ -41,7 +41,14 @@ export const Media: CollectionConfig = {
     group: "メニュー",
   },
   access: {
-    read: () => true,
+    // REST API の一覧・メタデータ取得（/api/media, /api/media/:id）は管理者のみ許可し、
+    // 会員限定 Works を含む全画像のファイル名・URL 列挙を防止する。
+    // ファイル配信（/api/media/file/...）および Next.js サーバー側 Local API は許可。
+    read: ({ req }) => {
+      if (req.user) return true;
+      const url = req.url || "";
+      return url.includes("/api/media/file/");
+    },
   },
   hooks: {
     beforeOperation: [

@@ -111,66 +111,6 @@ export default buildConfig({
       idleTimeoutMillis: 10000,
     },
   }),
-  onInit: async (payload) => {
-    try {
-      const pool = (
-        payload.db as {
-          pool?: {
-            query: (sql: string) => Promise<{ rows: { tablename: string }[] }>;
-          };
-        }
-      ).pool;
-      if (!pool) return;
-
-      const { rows } = await pool.query(`
-        SELECT tablename
-        FROM pg_tables
-        WHERE schemaname = 'public' AND rowsecurity = false
-      `);
-
-      for (const { tablename } of rows) {
-        const escaped = tablename.replace(/"/g, '""');
-        await pool.query(
-          `ALTER TABLE public."${escaped}" ENABLE ROW LEVEL SECURITY`
-        );
-      }
-
-      // お見積りシミュレーター用イベント種別を本番DBのenumにも自動補完
-      const estimateEnumValues = [
-        "estimate_start",
-        "estimate_complete",
-        "estimate_contact",
-        "estimate_copy",
-        "estimate_submit",
-      ];
-      for (const val of estimateEnumValues) {
-        await pool.query(
-          `ALTER TYPE public.enum_analytics_events_event_type ADD VALUE IF NOT EXISTS '${val}'`
-        );
-      }
-
-      // プッシュ通知購読リストのデバイス・OS・ブラウザ列を本番DBにも自動補完
-      const pushCols = ["device", "os", "browser"];
-      for (const col of pushCols) {
-        await pool.query(
-          `ALTER TABLE public.push_subscriptions ADD COLUMN IF NOT EXISTS "${col}" varchar`
-        );
-      }
-
-      // お知らせ記事のいいね数列を本番DB（本体＋バージョンテーブル）にも自動補完
-      await pool.query(
-        `ALTER TABLE public.news ADD COLUMN IF NOT EXISTS "likes" numeric DEFAULT 0`
-      );
-      await pool.query(
-        `ALTER TABLE public._news_v ADD COLUMN IF NOT EXISTS "version_likes" numeric DEFAULT 0`
-      );
-    } catch (err) {
-      payload.logger.warn(
-        { err },
-        "public スキーマの RLS 自動有効化をスキップしました"
-      );
-    }
-  },
   sharp,
   plugins: [
     ...(hasS3Config
