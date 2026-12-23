@@ -23,6 +23,12 @@ export const Users: CollectionConfig = {
     beforeLogin: [
       ({ req }) => {
         if (!process.env.TURNSTILE_SECRET_KEY) {
+          if (process.env.NODE_ENV === "production") {
+            throw new APIError(
+              "セキュリティ設定が未完了のためログインできません。",
+              500
+            );
+          }
           return;
         }
         const cookieHeader = req.headers?.get("cookie");

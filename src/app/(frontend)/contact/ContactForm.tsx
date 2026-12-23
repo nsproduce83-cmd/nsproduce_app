@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { sendContactEmail, type ContactFormState } from "./actions";
 import { ESTIMATE_STORAGE_KEY } from "../estimate/EstimateSimulator";
 import { sendTrackEvent } from "@/utils/trackEvent";
@@ -23,8 +24,15 @@ export default function ContactForm() {
     sendContactEmail,
     INITIAL_STATE
   );
+  const [name, setName] = useState("");
+  const [company, setCompany] = useState("");
+  const [email, setEmail] = useState("");
   const [inquiryType, setInquiryType] = useState("");
   const [message, setMessage] = useState("");
+  const [privacy, setPrivacy] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileRef = useRef<TurnstileInstance | null>(null);
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
   const [estimateBanner, setEstimateBanner] = useState<{
     planName: string;
     totalPrice: number;
@@ -63,6 +71,14 @@ export default function ContactForm() {
       // sessionStorage 読み込み失敗時は通常フォームのまま
     }
   }, []);
+
+  // エラー応答時に Turnstile をリセットして再送信可能にする
+  useEffect(() => {
+    if (!state.success && state.message) {
+      turnstileRef.current?.reset();
+      setTurnstileToken("");
+    }
+  }, [state]);
 
   // 送信成功時に下書きをクリア＆シミュレーター経由の送信完了を計測
   useEffect(() => {
@@ -167,6 +183,8 @@ export default function ContactForm() {
           id="name"
           name="name"
           type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
           placeholder="例：山田 太郎"
           className="p-contact__input"
           required
@@ -185,9 +203,14 @@ export default function ContactForm() {
           id="company"
           name="company"
           type="text"
+          value={company}
+          onChange={(e) => setCompany(e.target.value)}
           placeholder="例：株式会社サンプル"
           className="p-contact__input"
         />
+        {state.errors?.company && (
+          <p className="p-contact__error">{state.errors.company}</p>
+        )}
       </div>
 
       {/* メールアドレス */}
@@ -199,6 +222,8 @@ export default function ContactForm() {
           id="email"
           name="email"
           type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           placeholder="例：info@example.com"
           className="p-contact__input"
           required
@@ -263,6 +288,8 @@ export default function ContactForm() {
           <input
             type="checkbox"
             name="privacy"
+            checked={privacy}
+            onChange={(e) => setPrivacy(e.target.checked)}
             className="p-contact__checkbox"
             required
           />
@@ -283,10 +310,41 @@ export default function ContactForm() {
         )}
       </div>
 
+      {siteKey && (
+        <div className="p-contact__turnstile" style={{ display: "flex", flexDirection: "column", alignItems: "center", marginBottom: "24px" }}>
+          <input type="hidden" name="turnstileToken" value={turnstileToken} />
+          <Turnstile
+            ref={turnstileRef}
+            siteKey={siteKey}
+            options={{
+              theme: "light",
+              language: "ja",
+            }}
+            onSuccess={(token) => setTurnstileToken(token)}
+            onExpire={() => {
+              setTurnstileToken("");
+              turnstileRef.current?.reset();
+            }}
+            onError={() => setTurnstileToken("")}
+          />
+          {state.errors?.captcha && (
+            <p className="p-contact__error">{state.errors.captcha}</p>
+          )}
+        </div>
+      )}
+
       {/* 送信ボタン */}
       <div className="p-contact__submit">
-        <button type="submit" className="c-btn" disabled={isPending}>
-          {isPending ? "送信中..." : "この内容で送信する"}
+        <button
+          type="submit"
+          className="c-btn"
+          disabled={isPending || (Boolean(siteKey) && !turnstileToken)}
+        >
+          {isPending
+            ? "送信中..."
+            : siteKey && !turnstileToken
+              ? "認証チェック中..."
+              : "この内容で送信する"}
         </button>
       </div>
     </form>

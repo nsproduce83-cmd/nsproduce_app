@@ -1,13 +1,35 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
 
+function isAllowedForwardedHost(host: string, origin: string): boolean {
+  const normalized = host.toLowerCase().trim()
+  if (!normalized || /[\s/\\@]/.test(normalized)) return false
+  try {
+    const originHost = new URL(origin).host.toLowerCase()
+    if (normalized === originHost) return true
+  } catch {
+    // ignore
+  }
+  return (
+    normalized === 'www.nsproduce.com' ||
+    normalized === 'nsproduce.com' ||
+    normalized.endsWith('.vercel.app')
+  )
+}
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
 
-  // 先頭が "/" の内部パスのみ許可（外部サイトへのリダイレクト悪用防止）
+  // 先頭が "/" かつプロトコル相対 URL ("//" や "/\") でない内部パスのみ許可
   const nextParam = searchParams.get('next')
-  const next = nextParam && nextParam.startsWith('/') ? nextParam : '/works'
+  const next =
+    nextParam &&
+    nextParam.startsWith('/') &&
+    !nextParam.startsWith('//') &&
+    !nextParam.startsWith('/\\')
+      ? nextParam
+      : '/works'
 
   if (code) {
     const supabase = await createClient()
@@ -19,7 +41,7 @@ export async function GET(request: Request) {
 
       if (isLocalEnv) {
         return NextResponse.redirect(`${origin}${next}`)
-      } else if (forwardedHost) {
+      } else if (forwardedHost && isAllowedForwardedHost(forwardedHost, origin)) {
         return NextResponse.redirect(`https://${forwardedHost}${next}`)
       } else {
         return NextResponse.redirect(`${origin}${next}`)

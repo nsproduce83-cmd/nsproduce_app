@@ -1,35 +1,44 @@
 import crypto from "crypto";
 
 export const ADMIN_TURNSTILE_COOKIE = "nsp_admin_turnstile";
-const TTL_MS = 10 * 60 * 1000; // 10分間有効
+const TTL_MS = 5 * 60 * 1000; // 5分間有効
 
-function getSigningSecret(): string {
-  return process.env.PAYLOAD_SECRET || process.env.TURNSTILE_SECRET_KEY || "fallback";
+function getSigningSecret(): string | null {
+  return process.env.PAYLOAD_SECRET || process.env.TURNSTILE_SECRET_KEY || null;
 }
 
 export function createTurnstilePassToken(): string {
+  const secret = getSigningSecret();
+  if (!secret) {
+    throw new Error("Signing secret is not configured");
+  }
   const expiresAt = String(Date.now() + TTL_MS);
+  const nonce = crypto.randomBytes(8).toString("hex");
+  const payload = `${expiresAt}.${nonce}`;
   const sig = crypto
-    .createHmac("sha256", getSigningSecret())
-    .update(expiresAt)
+    .createHmac("sha256", secret)
+    .update(payload)
     .digest("hex");
-  return `${expiresAt}.${sig}`;
+  return `${payload}.${sig}`;
 }
 
 export function verifyTurnstilePassToken(token?: string | null): boolean {
   if (!token) return false;
-  const parts = token.split(".");
-  if (parts.length !== 2) return false;
+  const secret = getSigningSecret();
+  if (!secret) return false;
 
-  const [expiresAtStr, sig] = parts;
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+
+  const [expiresAtStr, nonce, sig] = parts;
   const expiresAt = Number(expiresAtStr);
-  if (!Number.isFinite(expiresAt) || Date.now() > expiresAt) {
+  if (!Number.isFinite(expiresAt) || !nonce || Date.now() > expiresAt) {
     return false;
   }
 
   const expected = crypto
-    .createHmac("sha256", getSigningSecret())
-    .update(expiresAtStr)
+    .createHmac("sha256", secret)
+    .update(`${expiresAtStr}.${nonce}`)
     .digest("hex");
 
   const sigBuf = Buffer.from(sig, "utf8");

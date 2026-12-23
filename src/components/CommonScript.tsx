@@ -38,8 +38,13 @@ export default function CommonScript() {
 
     registerTargets();
 
+    let rafId: number | null = null;
     const mutationObserver = new MutationObserver(() => {
-      registerTargets();
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        registerTargets();
+      });
     });
 
     mutationObserver.observe(document.body, {
@@ -48,6 +53,7 @@ export default function CommonScript() {
     });
 
     return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
       observer.disconnect();
       mutationObserver.disconnect();
     };

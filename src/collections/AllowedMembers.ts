@@ -22,6 +22,12 @@ export const AllowedMembers: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
+      hooks: {
+        beforeValidate: [
+          ({ value }) =>
+            typeof value === "string" ? value.trim().toLowerCase() : value,
+        ],
+      },
     },
     {
       name: "legacyId",

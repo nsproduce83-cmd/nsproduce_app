@@ -56,19 +56,25 @@ export const Media: CollectionConfig = {
       },
     ],
     afterChange: [
-      () => {
-        safeRevalidateTags(["works", "news"]);
+      async () => {
+        await safeRevalidateTags(["works", "news"]);
       },
     ],
     afterDelete: [
-      () => {
-        safeRevalidateTags(["works", "news"]);
+      async () => {
+        await safeRevalidateTags(["works", "news"]);
       },
     ],
   },
   upload: {
     staticDir: "media",
-    mimeTypes: ["image/*"],
+    mimeTypes: [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "image/avif",
+    ],
   },
   fields: [
     {

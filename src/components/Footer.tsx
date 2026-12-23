@@ -23,9 +23,11 @@ export default function Footer() {
   useEffect(() => {
     const supabase = createClient();
 
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setIsLoggedIn(!!user);
-    });
+    if (document.cookie.includes("sb-")) {
+      supabase.auth.getUser().then(({ data: { user } }) => {
+        setIsLoggedIn(!!user);
+      });
+    }
 
     const {
       data: { subscription },

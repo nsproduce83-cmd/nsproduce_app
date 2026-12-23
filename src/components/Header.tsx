@@ -102,7 +102,7 @@ export default function Header() {
             width={120}
             height={67}
             sizes="(max-width: 768px) 96px, 120px"
-            priority
+            preload
           />
         </Link>
 

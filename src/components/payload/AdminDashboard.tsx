@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import type { Payload } from "payload";
 import { SiteGrowthBoard } from "./SiteGrowthBoard";
 import { AdminDashboardTabs } from "./AdminDashboardTabs";
@@ -677,7 +678,7 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
           </span>
         </div>
 
-        <a
+        <Link
           href="/ns-console-4383/collections/inquiries"
           className={`nsp-dash__kpi nsp-dash__kpi--link ${
             unreadCount > 0 ? "nsp-dash__kpi--alert" : ""
@@ -690,7 +691,7 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
               ? "クリックして返信・確認する →"
               : "未対応の問い合わせはありません"}
           </span>
-        </a>
+        </Link>
 
         <div className="nsp-dash__kpi">
           <span className="nsp-dash__kpi-label">公開コンテンツ / 通知購読</span>
@@ -998,18 +999,18 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
           <h2 className="nsp-dash__title">サイト状況ダッシュボード</h2>
         </div>
         <div className="nsp-dash__quick-links">
-          <a
+          <Link
             href="/ns-console-4383/collections/news/create"
             className="nsp-dash__quick-btn nsp-dash__quick-btn--primary"
           >
             ＋ お知らせを書く
-          </a>
-          <a
+          </Link>
+          <Link
             href="/ns-console-4383/collections/works/create"
             className="nsp-dash__quick-btn"
           >
             ＋ 制作実績を追加
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -1034,12 +1035,12 @@ export const AdminDashboard: React.FC<Props> = async ({ payload }) => {
             </span>
           </div>
           {unreadCount > 0 && (
-            <a
+            <Link
               href="/ns-console-4383/collections/inquiries"
               className="nsp-dash__notice-alert-link"
             >
               未対応のお問い合わせ {unreadCount}件を確認 →
-            </a>
+            </Link>
           )}
         </div>
 

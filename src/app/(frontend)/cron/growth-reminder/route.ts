@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { getPayloadClient } from "@/libs/client";
@@ -33,11 +34,23 @@ const REMINDER_MESSAGES: Record<
 
 export async function GET(req: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret) {
-    const authHeader = req.headers.get("authorization");
-    if (authHeader !== `Bearer ${cronSecret}`) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  if (!cronSecret) {
+    console.error("CRON_SECRET is not configured");
+    return NextResponse.json(
+      { error: "Cron secret not configured" },
+      { status: 500 }
+    );
+  }
+
+  const authHeader = req.headers.get("authorization") || "";
+  const expectedHeader = `Bearer ${cronSecret}`;
+  const authBuf = Buffer.from(authHeader, "utf8");
+  const expectedBuf = Buffer.from(expectedHeader, "utf8");
+  if (
+    authBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(authBuf, expectedBuf)
+  ) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -95,14 +108,17 @@ export async function GET(req: NextRequest) {
 
     const tasks: Promise<unknown>[] = [];
 
+    let emailSent = false;
+
     if (adminEmail && resendKey) {
       const resend = new Resend(resendKey);
       tasks.push(
-        resend.emails.send({
-          from: mailFrom,
-          to: adminEmail,
-          subject: reminder.subject,
-          text: `${reminder.body}
+        resend.emails
+          .send({
+            from: mailFrom,
+            to: adminEmail,
+            subject: reminder.subject,
+            text: `${reminder.body}
 
 ▼ 管理画面を開く
 ${ADMIN_URL}
@@ -111,7 +127,14 @@ ${ADMIN_URL}
 ※このメールは NSproduce ホームページ育成リマインダーより自動送信されています。
 https://www.nsproduce.com/
 `,
-        })
+          })
+          .then(({ error }) => {
+            if (error) {
+              console.error("Growth reminder email send failed:", error);
+            } else {
+              emailSent = true;
+            }
+          })
       );
     }
 
@@ -130,7 +153,7 @@ https://www.nsproduce.com/
     return NextResponse.json({
       sent: true,
       daysSinceLastUpdate,
-      notifiedEmail: Boolean(adminEmail && resendKey),
+      notifiedEmail: emailSent,
     });
   } catch (err) {
     console.error("Growth reminder cron error:", err);

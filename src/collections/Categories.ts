@@ -16,13 +16,13 @@ export const Categories: CollectionConfig = {
   },
   hooks: {
     afterChange: [
-      () => {
-        safeRevalidateTags(["news"]);
+      async () => {
+        await safeRevalidateTags(["news"]);
       },
     ],
     afterDelete: [
-      () => {
-        safeRevalidateTags(["news"]);
+      async () => {
+        await safeRevalidateTags(["news"]);
       },
     ],
   },

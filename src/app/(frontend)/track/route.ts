@@ -64,6 +64,16 @@ export async function POST(req: NextRequest) {
       return new NextResponse(null, { status: 204 });
     }
 
+    // 外部サイトからの直叩きスパムを除外（同一オリジンからのリクエストのみ計測）
+    const secFetchSite = req.headers.get("sec-fetch-site");
+    if (secFetchSite && secFetchSite !== "same-origin") {
+      return new NextResponse(null, { status: 204 });
+    }
+    const origin = req.headers.get("origin");
+    if (origin && origin !== req.nextUrl.origin) {
+      return new NextResponse(null, { status: 204 });
+    }
+
     const raw = await req.text();
     if (!raw || raw.length > 4096) {
       return new NextResponse(null, { status: 204 });

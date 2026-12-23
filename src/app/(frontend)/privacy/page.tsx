@@ -3,6 +3,12 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "PRIVACY POLICY",
   description: "NSproduceにおける個人情報の取り扱い（プライバシーポリシー）について定めています。",
+  alternates: {
+    canonical: "/privacy",
+  },
+  openGraph: {
+    url: "/privacy",
+  },
 };
 
 export default function PrivacyPage() {

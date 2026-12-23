@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionConfig, Where } from "payload";
 import { safeRevalidateTags } from "../libs/revalidate.ts";
 import { sendPushNotificationToAll } from "../libs/webpush.ts";
 
@@ -17,13 +17,22 @@ export const News: CollectionConfig = {
     drafts: true,
   },
   access: {
-    // REST API では未認証時に会員限定記事を返さない（Next.js サーバー側は Local API 経由で取得）
-    read: ({ req: { user } }) => {
+    // REST API では未認証時に会員限定記事・未公開下書きを返さない（Next.js サーバー側は Local API 経由で取得）
+    read: ({ req: { user } }): boolean | Where => {
       if (user) return true;
       return {
-        membersOnly: {
-          not_equals: true,
-        },
+        and: [
+          {
+            membersOnly: {
+              not_equals: true,
+            },
+          },
+          {
+            _status: {
+              equals: "published",
+            },
+          },
+        ],
       };
     },
   },

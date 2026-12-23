@@ -5,6 +5,12 @@ export const metadata: Metadata = {
   title: "CONTACT",
   description:
     "Webサイト制作、リニューアル、CMS導入のご相談・お見積りはこちらからお問い合わせください。",
+  alternates: {
+    canonical: "/contact",
+  },
+  openGraph: {
+    url: "/contact",
+  },
 };
 
 export default function ContactPage() {

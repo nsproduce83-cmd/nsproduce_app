@@ -31,7 +31,7 @@ export default function MvVisualTiles() {
                 height={300}
                 sizes="(max-width: 768px) 160px, 260px"
                 quality={40}
-                priority={index === 0}
+                preload={index === 0}
                 loading={index === 0 ? undefined : "lazy"}
                 fetchPriority={index === 0 ? "high" : "low"}
                 className="p-mv__tile-img"

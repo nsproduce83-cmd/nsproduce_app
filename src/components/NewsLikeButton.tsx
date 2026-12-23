@@ -75,6 +75,15 @@ export default function NewsLikeButton({ newsId, initialLikes }: Props) {
     } catch {
       setLiked(!nextLiked);
       setLikes(prevLikes);
+      try {
+        if (nextLiked) {
+          window.localStorage.removeItem(storageKey);
+        } else {
+          window.localStorage.setItem(storageKey, "1");
+        }
+      } catch {
+        // noop
+      }
     } finally {
       setIsPending(false);
     }

@@ -156,7 +156,7 @@ export default async function WorkDetailPage({ params }: Props) {
                 alt={image?.alt || work.title}
                 width={image?.width || 1200}
                 height={image?.height || 800}
-                priority
+                preload
               />
             </div>
           </ArticleLightbox>

@@ -42,7 +42,8 @@ export const Inquiries: CollectionConfig = {
         }
 
         const id = req.routeParams?.id;
-        if (!id) {
+        const numericId = Number(id);
+        if (!id || !Number.isInteger(numericId) || numericId <= 0) {
           return Response.json({ error: "ID が不正です。" }, { status: 400 });
         }
 
@@ -60,11 +61,19 @@ export const Inquiries: CollectionConfig = {
           );
         }
 
-        const inquiry = await req.payload.findByID({
-          collection: "inquiries",
-          id: Number(id),
-          overrideAccess: true,
-        });
+        let inquiry;
+        try {
+          inquiry = await req.payload.findByID({
+            collection: "inquiries",
+            id: numericId,
+            overrideAccess: true,
+          });
+        } catch {
+          return Response.json(
+            { error: "お問い合わせが見つかりません。" },
+            { status: 404 }
+          );
+        }
 
         if (!inquiry || !inquiry.email) {
           return Response.json(

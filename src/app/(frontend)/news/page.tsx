@@ -13,6 +13,12 @@ import {
 export const metadata: Metadata = {
   title: "NEWS",
   description: "NSproduceからのお知らせ・最新情報一覧です。",
+  alternates: {
+    canonical: "/news",
+  },
+  openGraph: {
+    url: "/news",
+  },
 };
 
 type Props = {

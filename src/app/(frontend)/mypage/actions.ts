@@ -4,8 +4,7 @@ import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
-
-const resend = new Resend(process.env.RESEND_API_KEY);
+import { getPayloadClient } from "@/libs/client";
 
 export async function deleteAccountAction(): Promise<{
   success: boolean;
@@ -76,21 +75,39 @@ export async function deleteAccountAction(): Promise<{
     };
   }
 
+  // 2.5 紐づくプッシュ通知購読の userEmail をクリーンアップ
+  if (userEmail) {
+    try {
+      const payload = await getPayloadClient();
+      await payload.delete({
+        collection: "push-subscriptions",
+        where: { userEmail: { equals: userEmail } },
+        overrideAccess: true,
+      });
+    } catch (cleanupErr) {
+      console.error("Push subscription cleanup error:", cleanupErr);
+    }
+  }
+
   // 3. 退会完了メール（会員宛て ＋ 管理者通知）を送信
   const mailFrom = process.env.MAIL_FROM || "onboarding@resend.dev";
   const adminEmail = process.env.ADMIN_EMAIL;
+  const resendApiKey = process.env.RESEND_API_KEY;
 
-  try {
-    const emailTasks = [];
+  if (resendApiKey) {
+    const resend = new Resend(resendApiKey);
+    try {
+      const emailTasks: Promise<unknown>[] = [];
 
-    // ご本人への退会完了メール
-    if (userEmail) {
-      emailTasks.push(
-        resend.emails.send({
-          from: mailFrom,
-          to: userEmail,
-          subject: "【NSproduce】会員退会手続き完了のお知らせ",
-          text: `NSproduce をご利用いただき、誠にありがとうございました。
+      // ご本人への退会完了メール
+      if (userEmail) {
+        emailTasks.push(
+          resend.emails
+            .send({
+              from: mailFrom,
+              to: userEmail,
+              subject: "【NSproduce】会員退会手続き完了のお知らせ",
+              text: `NSproduce をご利用いただき、誠にありがとうございました。
 
 以下のアカウントの退会（削除）手続きが完了いたしましたのでお知らせいたします。
 
@@ -106,32 +123,40 @@ NSproduce【フリーランスのWEB制作｜CMS構築】
 https://www.nsproduce.com/
 
 `,
-        })
-      );
-    }
+            })
+            .then(({ error }) => {
+              if (error) console.error("Withdrawal user email error:", error);
+            })
+        );
+      }
 
-    // 管理者への退会通知メール（任意）
-    if (adminEmail && userEmail) {
-      emailTasks.push(
-        resend.emails.send({
-          from: mailFrom,
-          to: adminEmail,
-          subject: `【NSproduce】会員退会通知（${userEmail}）`,
-          text: `以下の会員アカウントが退会（削除）されました。
+      // 管理者への退会通知メール（任意）
+      if (adminEmail && userEmail) {
+        emailTasks.push(
+          resend.emails
+            .send({
+              from: mailFrom,
+              to: adminEmail,
+              subject: `【NSproduce】会員退会通知（${userEmail}）`,
+              text: `以下の会員アカウントが退会（削除）されました。
 
 ■ 退会メールアドレス：${userEmail}
 ※必要に応じて Payload CMS の事前承認リスト（allowed-members）のステータスもご確認ください。
 `,
-        })
-      );
-    }
+            })
+            .then(({ error }) => {
+              if (error) console.error("Withdrawal admin email error:", error);
+            })
+        );
+      }
 
-    if (emailTasks.length > 0) {
-      await Promise.all(emailTasks);
+      if (emailTasks.length > 0) {
+        await Promise.all(emailTasks);
+      }
+    } catch (mailError) {
+      // メール送信で万が一エラーが出ても退会処理自体は成功扱いとする
+      console.error("Withdrawal email error:", mailError);
     }
-  } catch (mailError) {
-    // メール送信で万が一エラーが出ても退会処理自体は成功扱いとする
-    console.error("Withdrawal email error:", mailError);
   }
 
   // 4. サーバー側セッションを破棄

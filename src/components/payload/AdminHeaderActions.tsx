@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 
 export const AdminHeaderActions: React.FC = () => {
   return (
@@ -29,7 +30,7 @@ export const AdminHeaderActions: React.FC = () => {
         <span className="nsp-admin-actions__label">サイトを見る</span>
       </a>
 
-      <a
+      <Link
         href="/ns-console-4383/logout"
         className="nsp-admin-actions__btn nsp-admin-actions__btn--logout"
         aria-label="ログアウト"
@@ -51,7 +52,7 @@ export const AdminHeaderActions: React.FC = () => {
           <line x1="21" y1="12" x2="9" y2="12" />
         </svg>
         <span className="nsp-admin-actions__label">ログアウト</span>
-      </a>
+      </Link>
     </div>
   );
 };

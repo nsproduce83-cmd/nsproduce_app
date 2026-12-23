@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
-import { validateStrictPassword } from "@/app/(frontend)/login/validation";
+import {
+  validateStrictPassword,
+  translateAuthError,
+} from "@/app/(frontend)/login/validation";
 
 export default function UpdatePasswordPage() {
   const router = useRouter();
@@ -43,7 +46,7 @@ export default function UpdatePasswordPage() {
     if (error) {
       setMessage({
         type: "error",
-        text: `パスワードの更新に失敗しました: ${error.message}`,
+        text: translateAuthError(error.message),
       });
       setIsLoading(false);
     } else {

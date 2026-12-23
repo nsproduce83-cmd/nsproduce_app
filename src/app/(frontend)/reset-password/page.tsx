@@ -49,6 +49,12 @@ export default function ResetPasswordPage() {
         type: "error",
         text: translateAuthError(error.message),
       });
+    } else {
+      setEmail("");
+      setMessage({
+        type: "success",
+        text: "パスワード再設定用のメールを送信しました。メール内のリンクから新しいパスワードを設定してください。",
+      });
     }
     setIsLoading(false);
   };
@@ -124,7 +130,10 @@ export default function ResetPasswordPage() {
                     setToken(t);
                     setErrors((p) => ({ ...p, captcha: undefined }));
                   }}
-                  onExpire={() => setToken("")}
+                  onExpire={() => {
+                    setToken("");
+                    turnstileRef.current?.reset();
+                  }}
                   onError={() => setToken("")}
                 />
                 {errors.captcha && (

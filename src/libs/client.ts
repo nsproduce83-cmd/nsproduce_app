@@ -35,6 +35,16 @@ export async function getServerAuthUser() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  if (!user?.email) {
+    return null;
+  }
+
+  // 事前承認会員リストに登録されているユーザーのみ有効な会員として扱う
+  const allowed = await isAllowedMemberEmail(user.email);
+  if (!allowed) {
+    return null;
+  }
+
   return user;
 }
 

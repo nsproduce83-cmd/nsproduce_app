@@ -2,8 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "ABOUT | NSproduce",
+  title: "ABOUT",
   description: "NSproduceのコンセプト、提供サービス、事業概要についてご紹介します。",
+  alternates: {
+    canonical: "/about",
+  },
+  openGraph: {
+    url: "/about",
+  },
 };
 
 const STRENGTHS = [

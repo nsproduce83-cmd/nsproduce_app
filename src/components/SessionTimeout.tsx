@@ -11,9 +11,10 @@ const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 export default function SessionTimeout() {
   const router = useRouter();
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const lastActivityRef = useRef<number>(Date.now());
+  const lastActivityRef = useRef<number>(0);
 
   useEffect(() => {
+    lastActivityRef.current = Date.now();
     const supabase = createClient();
     let isLoggedIn = false;
 

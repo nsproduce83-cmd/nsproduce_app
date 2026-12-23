@@ -2,12 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import MvVisualTiles from "@/components/MvVisualTiles";
-
-export const metadata: Metadata = {
-  alternates: {
-    canonical: "/",
-  },
-};
 import { formatDateJST } from "@/libs/date";
 import {
   getWorksList,
@@ -17,6 +11,12 @@ import {
   getServerAuthUser,
 } from "@/libs/client";
 
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
+
 const BG_IMAGES = [
   { src: "/images/mv-bg-01.webp", alt: "WEBデザインパーツその1" },
   { src: "/images/mv-bg-02.webp", alt: "WEBデザインパーツその2" },
@@ -24,31 +24,6 @@ const BG_IMAGES = [
 ];
 
 export default async function Home() {
-  // 本番環境（Vercel）のときだけメンテナンス画面を表示する
-  /*if (process.env.NODE_ENV === "production") {
-    return (
-      <div className="p-maintenance">
-        <div className="p-maintenance__inner">
-          <div className="p-maintenance__logo">
-            <Image
-              src="/images/logo.svg"
-              alt="NS PRODUCE"
-              width={200}
-              height={50}
-              priority
-            />
-          </div>
-          <p className="p-maintenance__en">MAINTENANCE</p>
-          <h1 className="p-maintenance__title">現在サイトリニューアル中です</h1>
-          <p className="p-maintenance__text">
-            ただいま新サイトの公開に向けて準備を行っております。<br />
-            公開まで今しばらくお待ちください。
-          </p>
-        </div>
-      </div>
-    );
-  }*/
-
   // Supabaseでログイン状態を確認（未ログイン時は通信せず即時判定）
   const user = await getServerAuthUser();
   const isLoggedIn = !!user;
@@ -117,7 +92,7 @@ export default async function Home() {
                 fill
                 sizes="(max-width: 768px) 50vw, 100vw"
                 quality={index === 0 ? 50 : 60}
-                priority={index === 0}
+                preload={index === 0}
                 fetchPriority={index === 0 ? "high" : "low"}
                 loading={index === 0 ? undefined : "lazy"}
                 className="p-mv__bg-img"
